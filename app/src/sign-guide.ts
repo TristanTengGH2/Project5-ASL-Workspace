@@ -2,7 +2,7 @@
 // supported sign (no video, no face) plus verified facts from ASL-LEX. See spec.md
 // ("How to sign" reference) for scope and attribution.
 
-import { canMirrorOtherHand, loadSignFacts, lookAlikesOf, type FactsFile, type SignFacts } from "./facts";
+import { canMirrorOtherHand, loadSignFacts, lookAlikesOf, matchesFilter, NO_FILTER, type FactsFile, type SignFacts, type SignFilter } from "./facts";
 import { drawBodyScene, drawHandScene, FINGERS, sceneExtent, withMirroredOtherHand, type ReferenceMotion } from "./reference-draw";
 
 interface SignReference extends ReferenceMotion { gloss: string; provenance?: "popsign" | "recorded" }
@@ -21,6 +21,8 @@ const MOVEMENT_WORDS: Record<string, string> = {
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const titleCase = (text: string) => `${text[0].toUpperCase()}${text.slice(1)}`;
+/** Codes without a plain-language label are shown as split words rather than guessed at. */
+const codeWords = (code: string, words: Record<string, string>) => words[code] ?? code.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
 const handshapeLabel = (code: string) => code.replaceAll("_", " ");
 
 export class SignGuide {
@@ -35,9 +37,11 @@ export class SignGuide {
   private facts = $("guide-facts");
   private caption = $("guide-caption");
   private attribution = $("guide-attribution");
+  private countNote = $("filter-count");
   private data: ReferenceFile | null = null;
   private factData: FactsFile | null = null;
   private selected = "";
+  private filter: SignFilter = { ...NO_FILTER };
   /** What is drawn for the selected sign: the reference, plus a mirrored other hand when the rule allows. */
   private motion: ReferenceMotion | null = null;
   private mirroredOther = false;
@@ -79,23 +83,53 @@ export class SignGuide {
         this.dialog.showModal();
         return;
       }
+      this.buildFilters();
       this.buildList();
     }
+    // Opening a specific sign (from a result) must always show it, so drop filters that hide it.
+    if (signId && !matchesFilter(this.factData!.signs[signId], this.filter)) this.clearFilters();
     this.dialog.showModal();
     this.select(signId && this.data.signs[signId] ? signId : this.selected || Object.keys(this.data.signs)[0]);
   }
 
+  /** Fill the location and movement menus with only the values the supported signs actually have. */
+  private buildFilters(): void {
+    const facts = Object.values(this.factData!.signs);
+    const fill = (id: string, values: Array<string | null>, words: Record<string, string>) => {
+      const select = $<HTMLSelectElement>(id);
+      select.replaceChildren(new Option("Any", ""), ...[...new Set(values.filter((value): value is string => Boolean(value)))].sort().map((value) => new Option(titleCase(codeWords(value, words)), value)));
+    };
+    fill("filter-location", facts.map((item) => item.majorLocation), LOCATION_WORDS);
+    fill("filter-movement", facts.map((item) => item.movement), MOVEMENT_WORDS);
+    const apply = () => {
+      this.filter = { hands: $<HTMLSelectElement>("filter-hands").value as SignFilter["hands"], location: $<HTMLSelectElement>("filter-location").value, movement: $<HTMLSelectElement>("filter-movement").value };
+      this.buildList();
+    };
+    ["filter-hands", "filter-location", "filter-movement"].forEach((id) => $(id).addEventListener("change", apply));
+    $("filter-clear").addEventListener("click", () => this.clearFilters());
+  }
+
+  private clearFilters(): void {
+    ["filter-hands", "filter-location", "filter-movement"].forEach((id) => { $<HTMLSelectElement>(id).value = ""; });
+    this.filter = { ...NO_FILTER };
+    this.buildList();
+  }
+
   private buildList(): void {
-    this.list.replaceChildren(...Object.entries(this.data!.signs).map(([id, sign]) => {
+    const all = Object.entries(this.data!.signs);
+    const shown = all.filter(([id]) => matchesFilter(this.factData!.signs[id], this.filter));
+    this.list.replaceChildren(...shown.map(([id, sign]) => {
       const item = document.createElement("li");
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = sign.gloss;
       button.dataset.signId = id;
+      button.setAttribute("aria-current", String(id === this.selected));
       button.addEventListener("click", () => this.select(id));
       item.append(button);
       return item;
     }));
+    this.countNote.textContent = shown.length === all.length ? `${all.length} signs` : shown.length ? `${shown.length} of ${all.length} signs match` : "No sign matches all three choices. Clear a filter to see more.";
   }
 
   private select(signId: string): void {
@@ -126,13 +160,13 @@ export class SignGuide {
       const hands = { one: "One hand", two: "Two hands", varies: "Forms differ: some use one hand, some two", unknown: "Not in ASL-LEX, so not verified" }[facts.hands];
       rows.push(["Hands", hands]);
       if (facts.majorLocation) {
-        const place = LOCATION_WORDS[facts.majorLocation] ?? facts.majorLocation.toLowerCase();
-        const detail = facts.minorLocation && facts.minorLocation !== facts.majorLocation ? LOCATION_WORDS[facts.minorLocation] ?? facts.minorLocation.toLowerCase() : "";
+        const place = codeWords(facts.majorLocation, LOCATION_WORDS);
+        const detail = facts.minorLocation && facts.minorLocation !== facts.majorLocation ? codeWords(facts.minorLocation, LOCATION_WORDS) : "";
         rows.push(["Starts at", detail && detail !== place ? `${place} (${detail})` : place]);
       }
       if (facts.movement) {
         const repeats = facts.repeated === "1" ? ", repeated" : facts.repeated === "0" ? ", not repeated" : "";
-        rows.push(["Movement", `${MOVEMENT_WORDS[facts.movement] ?? facts.movement.toLowerCase()}${repeats}`]);
+        rows.push(["Movement", `${codeWords(facts.movement, MOVEMENT_WORDS)}${repeats}`]);
       }
       if (facts.handshape) {
         const other = facts.hands === "two" && facts.nonDominantHandshape && facts.nonDominantHandshape !== "NA" ? `; other hand: ${handshapeLabel(facts.nonDominantHandshape)}` : "";

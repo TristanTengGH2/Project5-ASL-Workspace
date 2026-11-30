@@ -1,6 +1,6 @@
 // Run with: npm test
 import { readFileSync } from "node:fs";
-import { canMirrorOtherHand, lookAlike, lookAlikeMessage, lookAlikesOf, type FactsFile } from "../src/facts.ts";
+import { canMirrorOtherHand, matchesFilter, NO_FILTER, lookAlike, lookAlikeMessage, lookAlikesOf, type FactsFile } from "../src/facts.ts";
 
 const facts = JSON.parse(readFileSync(new URL("../../catalog/sign-facts.json", import.meta.url), "utf8")) as FactsFile;
 const id = (gloss: string) => `popsign-v1-0:game:${gloss}`;
@@ -20,4 +20,10 @@ const mirrored = Object.keys(facts.signs).filter((key) => canMirrorOtherHand(fac
 check(`only symmetrical two-handed signs with one shared known handshape get a mirrored hand (found: ${mirrored.join(", ")})`, mirrored.join(",") === "animal,bedroom,boat,book");
 check("awake (different handshapes), all (asymmetrical) and cloud (no handshape) are not mirrored", ["awake", "all", "cloud"].every((gloss) => !canMirrorOtherHand(facts.signs[id(gloss)])));
 check("one-handed and missing facts never get a mirrored hand", !canMirrorOtherHand(facts.signs[id("apple")]) && !canMirrorOtherHand(undefined));
+const matching = (filter: Partial<typeof NO_FILTER>) => Object.keys(facts.signs).filter((key) => matchesFilter(facts.signs[key], { ...NO_FILTER, ...filter })).map((key) => key.split(":").pop());
+check("no filter keeps all 20 signs", matching({}).length === Object.keys(facts.signs).length);
+check("hands filter 'two' returns the ten two-handed signs plus the one whose hand count varies", matching({ hands: "two" }).length === 11 && matching({ hands: "two" }).includes("cat") && !matching({ hands: "two" }).includes("apple"));
+check("a sign with no ASL-LEX entry (another) never matches a hands filter", !matching({ hands: "one" }).includes("another") && !matching({ hands: "two" }).includes("another"));
+check("filters combine (two hands + head location is a subset of each)", matching({ hands: "two", location: "Head" }).every((gloss) => matching({ hands: "two" }).includes(gloss) && matching({ location: "Head" }).includes(gloss)));
+check("a field ASL-LEX leaves out never matches an active location filter", !matchesFilter({ ...base, majorLocation: null }, { ...NO_FILTER, location: "Head" }));
 process.exit(failures ? 1 : 0);

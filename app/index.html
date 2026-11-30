@@ -64,7 +64,16 @@
         <button id="guide-close" type="button">Close</button>
       </header>
       <div class="guide-body">
-        <ul id="guide-list" class="guide-list" aria-label="Supported signs"></ul>
+        <div class="guide-side">
+          <div class="guide-filters" role="group" aria-label="Find a sign by how it looks">
+            <label>Hands <select id="filter-hands"><option value="">Any</option><option value="one">One hand</option><option value="two">Two hands</option></select></label>
+            <label>Starts at <select id="filter-location"><option value="">Any</option></select></label>
+            <label>Movement <select id="filter-movement"><option value="">Any</option></select></label>
+            <button id="filter-clear" type="button">Clear filters</button>
+          </div>
+          <p id="filter-count" class="filter-count" role="status"></p>
+          <ul id="guide-list" class="guide-list" aria-label="Supported signs"></ul>
+        </div>
         <div class="guide-view">
           <h3 id="guide-sign"></h3>
           <dl id="guide-facts" class="guide-facts"></dl>

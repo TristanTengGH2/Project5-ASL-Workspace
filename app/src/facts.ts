@@ -27,6 +27,24 @@ export function canMirrorOtherHand(facts: SignFacts | undefined): boolean {
   return known(facts.handshape) && known(facts.nonDominantHandshape) && facts.handshape === facts.nonDominantHandshape;
 }
 
+export interface SignFilter { hands: "" | "one" | "two"; location: string; movement: string }
+export const NO_FILTER: SignFilter = { hands: "", location: "", movement: "" };
+
+/**
+ * Lookup filter for the sign list. A blank field matches everything. A field ASL-LEX leaves out
+ * never matches an active filter (same rule as look-alikes), and signs whose hand count varies
+ * match both hand filters because they can be signed either way.
+ */
+export function matchesFilter(facts: SignFacts | undefined, filter: SignFilter): boolean {
+  if (filter.hands) {
+    if (!facts || facts.hands === "unknown") return false;
+    if (facts.hands !== "varies" && facts.hands !== filter.hands) return false;
+  }
+  if (filter.location && facts?.majorLocation !== filter.location) return false;
+  if (filter.movement && facts?.movement !== filter.movement) return false;
+  return true;
+}
+
 let cached: Promise<FactsFile> | null = null;
 
 export function loadSignFacts(): Promise<FactsFile> {
