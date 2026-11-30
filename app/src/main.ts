@@ -53,6 +53,12 @@ let latestDiagnostic: {
 
 function setStatus(text: string): void { statusEl.textContent = text; }
 
+/** One plain-language failure sentence with a next step; the raw error goes to the console for debugging. */
+function failureMessage(what: string, error: unknown): string {
+  console.error(what, error);
+  return `${what} Reload the page and try again.`;
+}
+
 function setScanStatus(text: string): void {
   setStatus(text);
   scanPhase.textContent = text;
@@ -116,7 +122,7 @@ const capture = new CaptureController(
       liveMatch.textContent = candidates[0].label;
       liveMatch.hidden = false;
     } catch (error) {
-      setScanStatus(`Recognition failed: ${(error as Error).message}`);
+      setScanStatus(failureMessage("The scan could not be scored.", error));
     }
   },
   resetScanControl,
@@ -163,7 +169,7 @@ async function startCamera(): Promise<void> {
   setStatus("Loading tracking models…");
   try { tracker ??= await Tracker.create(); }
   catch (error) {
-    setStatus(`Tracking models failed to load: ${(error as Error).message}`);
+    setStatus(failureMessage("The hand-tracking model could not be loaded.", error));
     toggleBtn.disabled = false;
     return;
   }
@@ -211,7 +217,7 @@ async function startScan(): Promise<void> {
   setStatus("Loading recognition model…");
   try { recognizer ??= await Recognizer.create(); }
   catch (error) {
-    setStatus(`Recognition model failed to load: ${(error as Error).message}`);
+    setStatus(failureMessage("The sign recognition model could not be loaded.", error));
     resetScanControl();
     return;
   }
@@ -229,7 +235,10 @@ async function startScan(): Promise<void> {
 
 toggleBtn.addEventListener("click", () => camera.running ? stopCamera() : void startCamera());
 scanBtn.addEventListener("click", () => void startScan());
-diagnosticBtn.hidden = !["localhost", "127.0.0.1"].includes(location.hostname);
+// Tracking-debug options are for development only: hide them (and the diagnostics download) on the public site.
+const isLocalDev = ["localhost", "127.0.0.1"].includes(location.hostname);
+diagnosticBtn.hidden = !isLocalDev;
+document.querySelectorAll<HTMLElement>(".dev-only").forEach((element) => { element.hidden = !isLocalDev; });
 diagnosticBtn.addEventListener("click", () => {
   if (!latestDiagnostic) return;
   const blob = new Blob([`${JSON.stringify(latestDiagnostic, null, 2)}\n`], { type: "application/json" });

@@ -496,7 +496,9 @@ Check for stacked tracking exceptions, inconsistent failure messages, unused exp
 6. **No stacked tracking exceptions found** in the browser path: dominance, mirroring and blanking the idle second hand each have one place in `preprocessing.ts`.
 7. **Training scripts.** About 25 files under `training/` come from earlier experiments (Google five-sign, letter transfer, interval review); they are not used by the app. *Proposal: leave them (they document evidence) but list which ones the current pipeline needs in the training README.*
 
-**Developer decision:** [pending]. **Result:** [pending]
+**Developer decision:** Nov 30, "keep going" after the findings were listed; read as approval for the two non-destructive changes only. Deleting files (items 1 and 2) still needs an explicit yes, and `model-smoke` is undecided.
+
+**Result so far (Nov 30):** item 3 done: the pose and landmark-name toggles carry a `dev-only` class and are hidden unless the host is localhost; checked by loading a production build under a non-local hostname (toggles and diagnostics hidden, Mirror preview still shown) and on localhost (all shown). Item 4 done: one `failureMessage(what, error)` helper in `main.ts` gives a plain sentence plus "Reload the page and try again", with the raw error in the console. Items 1, 2, 5 and 7 are waiting on the Developer.
 
 ### Phase 5 review — pending
 
