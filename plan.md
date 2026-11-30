@@ -482,9 +482,21 @@ A project this size invites Agents to pile on code. Redirect them away from bloa
 
 Check for duplicate browser/offline preprocessing, model-specific logic leaking into interface code, and more than one source of truth for landmark capture or labels.
 
-### Phase 4 review — pending
+### Phase 4 review — findings Nov 30, awaiting the Developer's decisions
 
 Check for stacked tracking exceptions, inconsistent failure messages, unused experiments or assets, and lookup/filter logic that can be expressed as one shared rule.
+
+**What the Agent found (no changes made yet):**
+
+1. **Phase 3 spike and smoke pages are leftovers.** `worker-spike.html`, `src/worker-spike.ts` (210 lines) and `src/hand-worker-spike.worker.ts` (80 lines) test running the tracker in a web worker, which the app does not use; they hard-code `/wasm` and `/models` paths that break under the Pages base path. `model-smoke.html` and `src/model-smoke.ts` (47 lines) duplicate what the replay harness checks. None ship (the production build has only `index.html`). *Proposal: delete the worker spike (it is abandoned), keep `model-smoke` only if the Developer still uses it.*
+2. **Unused model file.** `app/public/models/holistic_landmarker.task` (13.7 MB) is not fetched by `fetch-assets` and no source file loads it; it is a local leftover. It is git-ignored, so deleting it only affects this machine. *Proposal: delete it after the Developer confirms.*
+3. **Debug toggles in the public controls.** "Add body points (pose)" and "Show landmark names" are tracking-debug options shown to every visitor; the app always requests pose during a scan, so the pose checkbox only changes the overlay. *Proposal: show them only on localhost, like the diagnostics button.*
+4. **Inconsistent failure messages.** `main.ts` has separate wordings for model-load failures and scan failures that end in a raw `Error.message` ("Tracking models failed to load: ...", "Recognition model failed to load: ...", "Recognition failed: ..."). *Proposal: one `failureMessage(what, error)` helper that gives a plain sentence plus a "try reloading the page" step, with the raw text kept in the console.*
+5. **Shared rules are already single.** "A field ASL-LEX leaves out never matches" is one rule in `facts.ts` used by look-alikes, the filters and the mirrored-hand check; no change proposed.
+6. **No stacked tracking exceptions found** in the browser path: dominance, mirroring and blanking the idle second hand each have one place in `preprocessing.ts`.
+7. **Training scripts.** About 25 files under `training/` come from earlier experiments (Google five-sign, letter transfer, interval review); they are not used by the app. *Proposal: leave them (they document evidence) but list which ones the current pipeline needs in the training README.*
+
+**Developer decision:** [pending]. **Result:** [pending]
 
 ### Phase 5 review — pending
 
