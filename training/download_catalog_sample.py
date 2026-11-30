@@ -50,6 +50,29 @@ def write_manifest(path: Path, manifest: dict) -> None:
     temporary.replace(path)
 
 
+def select_balanced(url, sign_id, split, limit, maximum_bytes, excluded, scan_members):
+    """Pick clips round-robin across signers so no signer dominates, skipping excluded clips."""
+    by_signer: dict[str, list] = {}
+    for scanned, member in enumerate(iter_members(url)):
+        if scanned >= scan_members:
+            break
+        if not member.name.lower().endswith(".mp4") or member.size > maximum_bytes:
+            continue
+        if (sign_id, split, member.name) in excluded:
+            continue
+        by_signer.setdefault(signer_id(member.name), []).append(member)
+    selected = []
+    queues = [list(members) for _, members in sorted(by_signer.items())]
+    while queues and len(selected) < limit:
+        for queue in list(queues):
+            selected.append(queue.pop(0))
+            if not queue:
+                queues.remove(queue)
+            if len(selected) == limit:
+                break
+    return selected
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--train", type=int, default=5)
@@ -72,10 +95,30 @@ def main() -> int:
         nargs="+",
         help="Catalog sign IDs or display glosses to download (default: every catalog sign)",
     )
+    parser.add_argument(
+        "--allow-repeat-signers",
+        action="store_true",
+        help="Allow several clips per signer, chosen round-robin so signers stay balanced",
+    )
+    parser.add_argument(
+        "--exclude-manifest",
+        type=Path,
+        action="append",
+        default=[],
+        help="Earlier sample-manifest.json; its clips are never selected again",
+    )
+    parser.add_argument(
+        "--scan-members",
+        type=int,
+        default=400,
+        help="With --allow-repeat-signers, read at most this many archive members per split",
+    )
     args = parser.parse_args()
     limits = {"train": args.train, "val": args.val, "test": args.test}
-    if any(value < 1 for value in limits.values()):
-        parser.error("Every split limit must be at least 1")
+    if args.train < 1 or args.val < 0 or args.test < 0:
+        parser.error("--train must be at least 1; --val and --test must be 0 or more")
+    if not args.allow_repeat_signers and any(value < 1 for value in limits.values()):
+        parser.error("Every split limit must be at least 1 unless --allow-repeat-signers is used")
     if args.batch_signs is not None and args.batch_signs < 1:
         parser.error("--batch-signs must be at least 1")
 
@@ -137,6 +180,11 @@ def main() -> int:
         (item["signId"], item["split"], item["archivePath"])
         for item in run_manifest["downloads"]
     }
+    excluded = {
+        (item["signId"], item["split"], item["archivePath"])
+        for path in args.exclude_manifest
+        for item in json.loads(path.read_text(encoding="utf-8"))["downloads"]
+    }
     maximum_bytes = math.floor(args.max_member_mb * 1_000_000)
     expected_per_sign = sum(limits.values())
     processed_signs = 0
@@ -149,18 +197,23 @@ def main() -> int:
         processed_signs += 1
         for split, limit in limits.items():
             url = sign["archives"][split]
+            if limit == 0:
+                continue
             selected = []
-            seen_signers = set()
-            for member in iter_members(url):
-                if not member.name.lower().endswith(".mp4") or member.size > maximum_bytes:
-                    continue
-                signer = signer_id(member.name)
-                if signer in seen_signers:
-                    continue
-                selected.append(member)
-                seen_signers.add(signer)
-                if len(selected) == limit:
-                    break
+            if args.allow_repeat_signers:
+                selected = select_balanced(url, sign["id"], split, limit, maximum_bytes, excluded, args.scan_members)
+            else:
+                seen_signers = set()
+                for member in iter_members(url):
+                    if not member.name.lower().endswith(".mp4") or member.size > maximum_bytes:
+                        continue
+                    signer = signer_id(member.name)
+                    if signer in seen_signers:
+                        continue
+                    selected.append(member)
+                    seen_signers.add(signer)
+                    if len(selected) == limit:
+                        break
             if len(selected) < limit:
                 raise RuntimeError(f"Only found {len(selected)} usable members for {sign['id']} {split}")
 

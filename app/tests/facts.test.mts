@@ -1,6 +1,6 @@
 // Run with: npm test
 import { readFileSync } from "node:fs";
-import { lookAlike, lookAlikeMessage, lookAlikesOf, type FactsFile } from "../src/facts.ts";
+import { canMirrorOtherHand, lookAlike, lookAlikeMessage, lookAlikesOf, type FactsFile } from "../src/facts.ts";
 
 const facts = JSON.parse(readFileSync(new URL("../../catalog/sign-facts.json", import.meta.url), "utf8")) as FactsFile;
 const id = (gloss: string) => `popsign-v1-0:game:${gloss}`;
@@ -16,4 +16,8 @@ check("no note when look-alikes are not both shown", lookAlikeMessage([{ id: id(
 const base = facts.signs[id("book")];
 check("a field ASL-LEX leaves out never counts as a match", !lookAlike({ ...base, movement: null }, { ...base, movement: null }));
 check("signs whose forms vary in hand count are never look-alikes", !lookAlike({ ...base, hands: "varies" }, { ...base, hands: "varies" }));
+const mirrored = Object.keys(facts.signs).filter((key) => canMirrorOtherHand(facts.signs[key])).map((key) => key.split(":").pop()).sort();
+check(`only symmetrical two-handed signs with one shared known handshape get a mirrored hand (found: ${mirrored.join(", ")})`, mirrored.join(",") === "animal,bedroom,boat,book");
+check("awake (different handshapes), all (asymmetrical) and cloud (no handshape) are not mirrored", ["awake", "all", "cloud"].every((gloss) => !canMirrorOtherHand(facts.signs[id(gloss)])));
+check("one-handed and missing facts never get a mirrored hand", !canMirrorOtherHand(facts.signs[id("apple")]) && !canMirrorOtherHand(undefined));
 process.exit(failures ? 1 : 0);

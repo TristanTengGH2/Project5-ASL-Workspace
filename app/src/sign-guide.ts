@@ -2,8 +2,8 @@
 // supported sign (no video, no face) plus verified facts from ASL-LEX. See spec.md
 // ("How to sign" reference) for scope and attribution.
 
-import { loadSignFacts, lookAlikesOf, type FactsFile, type SignFacts } from "./facts";
-import { drawBodyScene, drawHandScene, FINGERS, sceneExtent, type ReferenceMotion } from "./reference-draw";
+import { canMirrorOtherHand, loadSignFacts, lookAlikesOf, type FactsFile, type SignFacts } from "./facts";
+import { drawBodyScene, drawHandScene, FINGERS, sceneExtent, withMirroredOtherHand, type ReferenceMotion } from "./reference-draw";
 
 interface SignReference extends ReferenceMotion { gloss: string; provenance?: "popsign" | "recorded" }
 interface ReferenceFile { frames: number; attribution: string; recordedAttribution?: string; signs: Record<string, SignReference> }
@@ -38,6 +38,9 @@ export class SignGuide {
   private data: ReferenceFile | null = null;
   private factData: FactsFile | null = null;
   private selected = "";
+  /** What is drawn for the selected sign: the reference, plus a mirrored other hand when the rule allows. */
+  private motion: ReferenceMotion | null = null;
+  private mirroredOther = false;
   private frame = 0;
   private playing = false;
   private lastTick = 0;
@@ -101,7 +104,10 @@ export class SignGuide {
     this.title.textContent = titleCase(sign.gloss);
     this.body.setAttribute("aria-label", `Animated hand position for the sign ${sign.gloss}`);
     this.closeup.setAttribute("aria-label", `Close-up of the hand shape for the sign ${sign.gloss}`);
-    this.renderFacts(this.factData!.signs[signId], Boolean(sign.otherFrames), lookAlikesOf(signId, this.factData!.signs).map((id) => this.data!.signs[id]?.gloss ?? id));
+    const facts = this.factData!.signs[signId];
+    this.mirroredOther = !sign.otherFrames && canMirrorOtherHand(facts);
+    this.motion = this.mirroredOther ? withMirroredOtherHand(sign) : sign;
+    this.renderFacts(facts, Boolean(sign.otherFrames), lookAlikesOf(signId, this.factData!.signs).map((id) => this.data!.signs[id]?.gloss ?? id));
     const origin = sign.provenance === "recorded" ? this.data!.recordedAttribution ?? "Recorded for this app; only hand landmarks are kept." : this.data!.attribution;
     this.attribution.textContent = `${origin} Sign details: ${this.factData!.source.name} (${this.factData!.source.citation}), ${this.factData!.source.license}. ${this.factData!.source.note}`;
     this.list.querySelectorAll("button").forEach((button) => {
@@ -145,6 +151,7 @@ export class SignGuide {
     const hands = facts?.hands ?? "unknown";
     this.caption.textContent = showsOtherHand
       ? "The solid hand is the signing hand. The faded hand is the other hand."
+      : this.mirroredOther ? "The solid hand is the signing hand, from one PopSign example. The faded hand is only a mirror copy: ASL-LEX codes this sign as symmetrical with the same handshape on both hands, so the other hand is drawn as a reflection. It is approximate, and the real other hand may move at a slightly different time."
       : hands === "one" ? own
       : hands === "two" ? "This sign uses two hands. The example was recorded with one hand, so only the signing hand is drawn and the other hand is not shown. Sign it with both hands; the app reads your signing hand."
       : hands === "varies" ? `Some forms of this sign use two hands. ${own} The other hand is not drawn.`
@@ -177,7 +184,7 @@ export class SignGuide {
   }
 
   private draw(): void {
-    const motion = this.data!.signs[this.selected];
+    const motion = this.motion!;
     drawBodyScene(this.body, motion, this.frame, this.mirrored());
     const extent = sceneExtent(motion);
     drawHandScene(this.closeup, motion, this.frame, this.mirrored(), extent);

@@ -16,6 +16,17 @@ export interface FactsFile {
   signs: Record<string, SignFacts>;
 }
 
+/**
+ * A mirrored second hand is only drawn when ASL-LEX codes the sign as two-handed, symmetrical, and
+ * gives both hands the same known handshape. Anything else (different shapes, unknown shape,
+ * asymmetrical signs) is left to a real recording so the tutorial never invents a wrong hand.
+ */
+export function canMirrorOtherHand(facts: SignFacts | undefined): boolean {
+  if (!facts || facts.hands !== "two" || facts.signType !== "SymmetricalOrAlternating") return false;
+  const known = (shape: string | null) => Boolean(shape) && shape !== "NA";
+  return known(facts.handshape) && known(facts.nonDominantHandshape) && facts.handshape === facts.nonDominantHandshape;
+}
+
 let cached: Promise<FactsFile> | null = null;
 
 export function loadSignFacts(): Promise<FactsFile> {

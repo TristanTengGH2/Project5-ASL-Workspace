@@ -21,6 +21,12 @@ const PALM = [0, 1, 5, 9, 13, 17];
 const BODY_VIEW = { left: -0.95, top: -1.0, size: 2.2 };
 const OTHER_HAND_ALPHA = 0.7;
 
+/** A copy of the signing hand reflected across the body midline (x = 0), drawn as the other hand. */
+export function withMirroredOtherHand(motion: ReferenceMotion): ReferenceMotion {
+  const reflect = (frame: number[]) => frame.map((value, index) => (index % 2 === 0 ? -value : value));
+  return { ...motion, otherFrames: motion.frames.map(reflect) };
+}
+
 function handsAt(motion: ReferenceMotion, frame: number): number[][] {
   return motion.otherFrames ? [motion.frames[frame], motion.otherFrames[frame]] : [motion.frames[frame]];
 }
