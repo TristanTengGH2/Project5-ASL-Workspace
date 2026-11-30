@@ -14,6 +14,7 @@ if (!manifestPath || !outputPath) throw new Error("usage: replay-videos.mjs <man
 const repoRoot = path.resolve(import.meta.dirname, "../..");
 const datasetsRoot = path.join(repoRoot, "datasets");
 const chrome = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CLIP_TIMEOUT_MS = 90_000;
 const appUrl = process.env.APP_URL ?? "http://localhost:5173";
 
 const manifest = JSON.parse(readFileSync(path.resolve(repoRoot, manifestPath), "utf8"));
@@ -93,7 +94,19 @@ mkdirSync(path.dirname(path.resolve(outputPath)), { recursive: true });
 const results = [];
 for (const [index, clip] of selected.entries()) {
   const url = videoBase + clip.video;
-  const result = await evaluate(`window.replayClip(${JSON.stringify(url)}, ${clip.fps})`);
+  // A clip that never finishes (stuck decode) is recorded as an error and the page is reloaded.
+  const stuck = Symbol("stuck");
+  let result = await Promise.race([
+    evaluate(`window.replayClip(${JSON.stringify(url)}, ${clip.fps})`),
+    new Promise((resolve) => setTimeout(() => resolve(stuck), CLIP_TIMEOUT_MS)),
+  ]);
+  if (result === stuck) {
+    result = { error: `timed out after ${CLIP_TIMEOUT_MS / 1000}s` };
+    await send("Page.navigate", { url: `${appUrl}/video-replay.html` });
+    for (let attempt = 0; attempt < 150 && !(await evaluate("window.replayReady === true").catch(() => false)); attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  }
   results.push({ ...result, url: undefined, video: clip.video, label: clip.label, split });
   const top = result.ranking?.[0];
   console.log(`${index + 1}/${selected.length} ${clip.label.padEnd(8)} -> ${top ? `${top.label} ${(top.score * 100).toFixed(0)}%` : `ERROR ${result.error}`}`);
