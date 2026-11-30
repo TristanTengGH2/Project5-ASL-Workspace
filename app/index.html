@@ -10,7 +10,7 @@
   <body>
     <main class="app-shell">
       <div class="stage" id="stage">
-        <video id="video" playsinline muted></video>
+        <video id="video" playsinline muted aria-label="Your camera preview"></video>
         <canvas id="overlay"></canvas>
       </div>
 
@@ -30,9 +30,10 @@
         <button id="toggle-camera" type="button">Start camera</button>
         <button id="scan-sign" type="button" disabled>Scan a sign</button>
         <button id="open-guide" type="button">How to sign</button>
+        <button id="open-about" type="button">About &amp; credits</button>
       </div>
 
-      <section id="results" class="results-overlay" aria-labelledby="results-title" hidden>
+      <section id="results" class="results-overlay" aria-labelledby="results-title" aria-live="polite" hidden>
         <h2 id="results-title">Not sure — possible matches</h2>
         <ol id="candidate-list"></ol>
         <p id="lookalike-note" class="lookalike-note" role="note" hidden></p>
@@ -89,6 +90,30 @@
           <p id="guide-caption"></p>
           <p id="guide-attribution" class="guide-attribution"></p>
         </div>
+      </div>
+    </dialog>
+    <dialog id="about" aria-labelledby="about-title">
+      <header class="guide-header">
+        <h2 id="about-title">About Handshape</h2>
+        <button id="about-close" type="button">Close</button>
+      </header>
+      <div class="about-body">
+        <h3>What it does</h3>
+        <p>Handshape is a prototype that looks at one isolated ASL sign from your webcam and lists possible matches from a small set of 20 signs. It is a lookup aid, not a translator, and it cannot tell you that a sign is correct.</p>
+        <h3>Privacy</h3>
+        <p>Your camera video is processed in this browser tab and is not uploaded or stored. The app has no account, server, or analytics.</p>
+        <h3>Limits</h3>
+        <ul>
+          <li>It knows 20 signs only. Anything else still gets possible matches, so read the result as “not sure”.</li>
+          <li>It follows the signing hand and ignores the other one, so some two-handed signs look alike (for example book and boat).</li>
+          <li>On test videos from signers it had never seen, the right sign was first about three times in four and in the top three about nine times in ten. Live results can differ.</li>
+        </ul>
+        <h3>Credits</h3>
+        <ul>
+          <li>Training examples and sign animations: <a href="https://signdata.cc.gatech.edu/view/datasets/popsign_v1_0/" rel="noopener">PopSign ASL v1.0</a> (Georgia Tech and the Deaf Professional Arts Network), CC BY 4.0; NeurIPS 2023 Datasets and Benchmarks, doi 10.52202/075280-0011. The animations are hand-landmark drawings made from PopSign examples; no signer video or faces are shown.</li>
+          <li>Sign facts (number of hands, location, movement): <a href="https://asl-lex.org/about.html" rel="noopener">ASL-LEX 2.0</a>, CC BY 4.0; Sehyr, Caselli, Cohen-Goldberg &amp; Emmorey (2021), J. Deaf Studies and Deaf Education 26(2), 263–277, doi 10.1093/deafed/enaa038.</li>
+          <li>Hand tracking: <a href="https://github.com/google/mediapipe" rel="noopener">Google MediaPipe</a> (Apache 2.0). Model runtime: ONNX Runtime Web.</li>
+        </ul>
       </div>
     </dialog>
     <script type="module" src="/src/main.ts"></script>

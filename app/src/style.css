@@ -25,7 +25,7 @@ button {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
 }
 button:disabled { cursor: wait; opacity: 0.7; }
-button:focus-visible, input:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
 
 .app-shell { position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; }
 
@@ -137,10 +137,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--coral); out
 .results-overlay li { align-items: center; }
 .results-overlay .lookalike-note { margin: 0.7rem 0 0; padding: 0.5rem 0.65rem; border-left: 3px solid #f7c948; background: rgba(247, 201, 72, 0.12); color: #fff; font-size: 0.78rem; line-height: 1.4; }
 .results-overlay .lookalike-note[hidden] { display: none; }
-.guide-link { padding: 0.2rem 0.6rem; border-width: 1px; font-size: 0.72rem; box-shadow: none; text-transform: none; }
+.guide-link { min-height: 1.75rem; padding: 0.2rem 0.6rem; border-width: 1px; font-size: 0.72rem; box-shadow: none; text-transform: none; }
 
 /* How-to-sign reference dialog */
-#sign-guide {
+#sign-guide, #about {
   width: min(52rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
   padding: 1rem 1.25rem;
@@ -150,7 +150,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--coral); out
   border-radius: 16px;
   overflow: auto;
 }
-#sign-guide::backdrop { background: rgba(5, 12, 19, 0.7); }
+#sign-guide::backdrop, #about::backdrop { background: rgba(5, 12, 19, 0.7); }
 .guide-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .guide-header h2 { margin: 0; font-size: 1.15rem; }
 .guide-body { display: grid; grid-template-columns: 9rem 1fr; gap: 1.25rem; margin-top: 0.85rem; }
@@ -189,4 +189,16 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--coral); out
   .results-overlay { top: auto; bottom: 12rem; transform: none; }
   .controls { gap: 0.5rem 0.8rem; }
   .check-note { display: none; }
+}
+
+/* About & credits dialog */
+#about { width: min(40rem, calc(100vw - 2rem)); }
+.about-body h3 { margin: 1rem 0 0.3rem; font-size: 1rem; }
+.about-body p, .about-body li { font-size: 0.9rem; line-height: 1.45; }
+.about-body ul { margin: 0; padding-left: 1.2rem; }
+.about-body a { color: #9fd6ff; }
+
+/* Respect reduced-motion for the result panel transition and any other motion. */
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }

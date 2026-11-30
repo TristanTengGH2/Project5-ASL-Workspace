@@ -250,8 +250,8 @@ its ONNX logits and complete rankings against every held-out test clip:
   --metadata app/public/models/sign-recognizer.json
 ```
 
-Both generated browser model files stay Git-ignored with the other fetched model
-assets. The export is a Phase 3 integration input, not a claim that unknown-sign
+The exported recognizer files were Git-ignored through the Nov 16 checkpoint; since Nov 30 they
+are committed so the Pages build works (see "Ensemble export" below). The export is a Phase 3 integration input, not a claim that unknown-sign
 rejection works.
 
 On localhost only, the app exposes an explicit **Download scan diagnostics**
@@ -361,8 +361,8 @@ manifests first:
 and then uses that manifest and `popsign-twenty-sign-gru-v3-hands-only` in the two commands.
 
 The browser preprocessor also zeroes the non-dominant hand block, because the
-PopSign training clips almost never show a second hand. Model files stay
-Git-ignored.
+PopSign training clips almost never show a second hand. Training checkpoints stay
+Git-ignored; only the exported recognizer ONNX and JSON in `app/public/models/` are committed.
 
 ## Replaying videos through the browser pipeline
 
@@ -420,3 +420,7 @@ cd app && npm run validate:catalog
 The take file holds landmark numbers only (no video, image, or face). The recorder's data code is
 tested with `npm run test:reference` in `app/`. `validate:catalog` lists the two-handed signs that
 still lack a recorded second hand.
+
+## Ensemble export
+
+`export_temporal_onnx.py --checkpoint a.pt b.pt c.pt d.pt ...` exports several same-data checkpoints (same labels, shape and standardizer) as one ONNX that outputs the log of the averaged softmax probabilities, so the app's softmax gives the averaged probabilities and no browser code changes. The Nov 30 app model uses seeds 20261109, 1, 2, 3 (training-artifacts `popsign-twenty-sign-gru-v3-hands-only` and `...-seed1/2/3`). The recognizer ONNX and JSON in `app/public/models/` are committed so GitHub Pages can build; the MediaPipe models are fetched by `npm run fetch-assets`.

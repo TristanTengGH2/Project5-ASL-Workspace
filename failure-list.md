@@ -27,9 +27,31 @@ Fine in both splits: aunt, awake, boy (4/5 val), bye (4/5 test), closet, cloud (
 3. **Low-confidence guesses.** Wrong answers average 0.67 confidence, right ones 0.89. A threshold would catch many wrong ones, but the model has no unknown rejection yet and the 70% gate failed export on this.
 4. **Dropped tracking.** Wrong clips average 77 tracked frames, right ones 86. No clip fell under 30 frames, so it is a mild effect.
 5. **Left vs right hand.** Left-dominant 79%, right-dominant 76%. Mirroring works; no gap.
-6. **Replay harness hangs.** 8 of 100 val clips hit the 90 s timeout (all, apple, bedroom, cat, and 4 consecutive chocolate clips). Test split had none. The 4 consecutive chocolate hangs suggest the page did not recover after one reload, or those files stall the decoder. Not yet investigated; the timeout guard I added to `app/scripts/replay-videos.mjs` keeps the run moving.
+6. **Replay harness hangs.** 8 of 100 val clips hit the 90 s timeout (all, apple, bedroom, cat, and 4 consecutive chocolate clips). Test split had none. The 4 consecutive chocolate hangs suggest the page did not recover after one reload, or those files stall the decoder. Cause still open (see the book/all audit below: not clip length); the timeout guard I added to `app/scripts/replay-videos.mjs` keeps the run moving.
 
 ## Not covered yet
 
 - Real webcam behavior of the second hand (needs the fluent-signer recordings for 10 two-handed signs).
 - Letters, unknown-sign rejection, and the 20-30 word target (20 now).
+
+## Audit: `another` and `boat` as attractors (2026-11-30)
+
+Evidence (offline, val+test, 10 clips per sign):
+- `boat` predicted 17 times, 9 correct (precision 53%); `another` predicted 15 times, 7 correct (47%). Every other sign is predicted 7-11 times.
+- Training data is balanced and not odd: 19-20 clips per sign, similar tracking quality (dominant-hand rate 0.83-0.90 for every sign). `another` has the shortest active window (about 34 frames, others 38-66); `boat` has the highest handshape variability (0.58, joint highest with `all`; the median sign is 0.33), consistent with a two-handed sign seen through one hand.
+- Retraining with 3 other seeds: `boat` stayed over-predicted in 2 of 3 (19 and 17 predictions); `another` was over-predicted in 1 of 3 (13). Test accuracy ranges 0.71-0.74 across seeds, so differences of a few clips are noise.
+- Per-class logit bias fitted on val (to equalize predicted counts) did not help on test: 0.74 to 0.66, 0.71 to 0.71, 0.72 to 0.68, 0.72 to 0.71. Dropped.
+- Averaging the four models' probabilities (ensemble) gave val 0.81 and test 0.77, against 0.74 and 0.74 for the shipped model. `book` stayed 2/5 and `all` 3/5.
+
+Conclusion: `boat` over-prediction is data-driven and persistent; `another` is partly seed noise. No cheap calibration fix. A 4-model ensemble is the only thing that helped (+3 points test), at four times the model size.
+
+## Audit: `book` and `all`
+
+- `book` misses go to `boat` (4 of 10), consistent with the ASL-LEX look-alike rule (decision B: warn, not fix). The other misses had poor tracking (9 active frames, 0.56 hand presence) or went to `bedroom`/`another`.
+- `all` misses scatter across `boat`, `better`, `apple`; no single look-alike. One miss had almost no wrist motion (path 0.58 against 1.2-3.5 for the others), so the signer may be barely moving.
+- Neither fails more on left-dominant clips or on a particular video size.
+- Clip length is not the cause: 22 long clips (120 fps, 185-339 frames) scored 17/22 right, the same rate as short clips. 3 of the 8 harness hangs were these long clips; the other 5 were short 30 fps clips (4 consecutive `chocolate`), so the hang is a decode or page-recovery problem, not length.
+
+## Ensemble result in the browser (2026-11-30)
+
+Four-model ensemble, 100 test clips: 75/100 top-1 (single model: 77/100). Two `chocolate` clips hung in the harness and count as wrong; on the 98 scored clips both models get 75/98 (ensemble fixed 4, broke 4). `chocolate` clips now hang in the test split as well as val, so the hang follows that sign's videos, not the split. The ensemble is exported as the app model because it is better offline (val 0.81, test 0.77); there is no browser gain to claim.

@@ -11,13 +11,36 @@ import numpy as np
 import onnx
 import onnxruntime as ort
 import torch
+from torch import nn
 
 from train_temporal_model import SequenceGRU, drop_body_anchors, drop_v3_head_offsets, load_examples
 
 
+class AveragedEnsemble(nn.Module):
+    """Averages the members' softmax probabilities and returns their log.
+
+    The browser applies softmax to the output, which then gives back the averaged probabilities,
+    so a single-model and an ensemble ONNX file are interchangeable for the app.
+    """
+
+    def __init__(self, members: list[nn.Module]):
+        super().__init__()
+        self.members = nn.ModuleList(members)
+
+    def forward(self, sequence: torch.Tensor) -> torch.Tensor:
+        probabilities = torch.stack([torch.softmax(member(sequence), dim=1) for member in self.members])
+        return torch.log(probabilities.mean(dim=0))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument(
+        "--checkpoint",
+        type=Path,
+        required=True,
+        nargs="+",
+        help="One checkpoint, or several to export a probability-averaged ensemble.",
+    )
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--metadata", type=Path, required=True)
@@ -33,18 +56,30 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
+    checkpoints = [torch.load(path, map_location="cpu", weights_only=False) for path in args.checkpoint]
+    checkpoint = checkpoints[0]
     labels = list(checkpoint["labels"])
     mean = np.asarray(checkpoint["mean"], dtype=np.float32)
     scale = np.asarray(checkpoint["scale"], dtype=np.float32)
     input_shape = tuple(checkpoint["inputShape"])
-    model = SequenceGRU(
-        input_size=input_shape[1],
-        hidden_size=int(checkpoint["hiddenSize"]),
-        class_count=len(labels),
-        dropout=0.0,
-    )
-    model.load_state_dict(checkpoint["stateDict"])
+    # Members must share one vocabulary and one standardizer, because the app standardizes once.
+    for other in checkpoints[1:]:
+        if list(other["labels"]) != labels or list(other["inputShape"]) != list(input_shape):
+            raise RuntimeError("ensemble members disagree on labels or input shape")
+        if not (np.allclose(other["mean"], mean) and np.allclose(other["scale"], scale)):
+            raise RuntimeError("ensemble members disagree on the standardizer")
+    members = []
+    for member_checkpoint in checkpoints:
+        member = SequenceGRU(
+            input_size=input_shape[1],
+            hidden_size=int(member_checkpoint["hiddenSize"]),
+            class_count=len(labels),
+            dropout=0.0,
+        )
+        member.load_state_dict(member_checkpoint["stateDict"])
+        member.eval()
+        members.append(member)
+    model = members[0] if len(members) == 1 else AveragedEnsemble(members)
     model.eval()
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -87,7 +122,9 @@ def main() -> int:
     metadata = {
         "formatVersion": 1,
         "model": args.output.name,
-        "architecture": "one-layer-bidirectional-gru",
+        "architecture": "one-layer-bidirectional-gru"
+        if len(members) == 1
+        else f"mean-probability-ensemble-of-{len(members)}-bidirectional-grus",
         "inputName": "sequence",
         "outputName": "logits",
         "inputShape": [1, *input_shape],
@@ -98,6 +135,7 @@ def main() -> int:
         "contractSha256": manifest["contractSha256"],
         "dropHeadOffsets": args.drop_head_offsets,
         "dropBodyAnchors": args.drop_body_anchors,
+        "ensembleMembers": len(members),
         "resultPolicy": "not-sure-with-ranked-possible-matches",
         "parity": {
             "heldOutExamples": len(tests),
