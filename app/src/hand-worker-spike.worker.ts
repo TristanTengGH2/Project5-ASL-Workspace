@@ -22,14 +22,14 @@ function send(response: Response): void {
 }
 
 async function initialize(): Promise<void> {
-  const wasmBase = new URL("/wasm", self.location.origin).href.replace(/\/$/, "");
+  const wasmBase = new URL(`${import.meta.env.BASE_URL}wasm`, self.location.origin).href.replace(/\/$/, "");
   const fileset = await FilesetResolver.forVisionTasks(wasmBase, true);
 
   // MediaPipe's current module-worker sample gives the loader a query string.
   // This keeps Vite from treating the public runtime as a source import.
   fileset.wasmLoaderPath = `${fileset.wasmLoaderPath}?worker-module=1`;
 
-  const modelResponse = await fetch("/models/hand_landmarker.task");
+  const modelResponse = await fetch(`${import.meta.env.BASE_URL}models/hand_landmarker.task`);
   if (!modelResponse.ok) throw new Error(`Hand model request failed (${modelResponse.status}).`);
   const modelBuffer = await modelResponse.arrayBuffer();
 
