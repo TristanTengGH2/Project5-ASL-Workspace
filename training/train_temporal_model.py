@@ -181,6 +181,37 @@ def evaluate(
     }
 
 
+UNKNOWN_LABEL = "unknown"
+
+
+def synthetic_unknown_examples(examples: list[dict], hand_width: int, count: int) -> list[dict]:
+    """Non-signing training sequences labelled unknown.
+
+    Four kinds, built from real training sequences: all-zero idle, the signing hand lost,
+    the signing hand lost on every other frame, and one frame held still. The generator seed
+    is fixed (not --seed) so every ensemble member trains on identical examples and therefore
+    shares one standardizer.
+    """
+    rng = np.random.RandomState(7)
+    source = [item for item in examples if item["split"] == "train" and item["label"] != UNKNOWN_LABEL]
+    kinds = ("idle", "hands-lost", "alternating-loss", "held-still")
+    made = []
+    for kind in kinds:
+        for index in range(count // len(kinds)):
+            features = source[rng.randint(len(source))]["features"].copy()
+            if kind == "idle":
+                features[:] = 0
+            elif kind == "hands-lost":
+                features[:, :hand_width] = 0
+            elif kind == "alternating-loss":
+                features[::2, :hand_width] = 0
+            else:
+                frame = features[rng.randint(len(features) // 4, 3 * len(features) // 4)].copy()
+                features = np.tile(frame, (len(features), 1))
+            made.append({"split": "train", "label": UNKNOWN_LABEL, "video": f"synthetic:{kind}:{index}", "features": features.astype(np.float32)})
+    return made
+
+
 def synthetic_negative_results(
     model: nn.Module,
     mean: np.ndarray,
@@ -208,8 +239,11 @@ def synthetic_negative_results(
             "predicted": labels[best],
             "confidence": float(probabilities[index, best]),
             "probabilities": probabilities[index].tolist(),
-            "rejected": False,
-            "note": "No unknown-sign rejection threshold is fitted in Phase 2.",
+            # With an unknown class the model rejects by predicting it; without one nothing is rejected.
+            "rejected": UNKNOWN_LABEL in labels and labels[best] == UNKNOWN_LABEL,
+            "note": "Rejected means the model predicted the unknown class."
+            if UNKNOWN_LABEL in labels
+            else "This model has no unknown class, so nothing is rejected.",
         }
     return results
 
@@ -237,6 +271,12 @@ def main() -> int:
         action="store_true",
         help="Remove the upper-body anchor block; requires --drop-head-offsets (134 features).",
     )
+    parser.add_argument(
+        "--synthetic-unknown",
+        type=int,
+        default=0,
+        help="Add this many synthetic non-signing training sequences labelled unknown (needs real unknown clips too).",
+    )
     args = parser.parse_args()
     if args.drop_body_anchors and not args.drop_head_offsets:
         parser.error("--drop-body-anchors requires --drop-head-offsets")
@@ -263,6 +303,8 @@ def main() -> int:
         if args.drop_body_anchors:
             for example in examples:
                 example["features"] = drop_body_anchors(example["features"])
+    if args.synthetic_unknown:
+        examples.extend(synthetic_unknown_examples(examples, hand_width, args.synthetic_unknown))
     labels = sorted({example["label"] for example in examples if example["split"] == "train"})
     if len(labels) < 2:
         raise RuntimeError("At least two classes are required")
