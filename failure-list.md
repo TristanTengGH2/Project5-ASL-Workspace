@@ -55,3 +55,7 @@ Conclusion: `boat` over-prediction is data-driven and persistent; `another` is p
 ## Ensemble result in the browser (2026-11-30)
 
 Four-model ensemble, 100 test clips: 75/100 top-1 (single model: 77/100). Two `chocolate` clips hung in the harness and count as wrong; on the 98 scored clips both models get 75/98 (ensemble fixed 4, broke 4). `chocolate` clips now hang in the test split as well as val, so the hang follows that sign's videos, not the split. The ensemble is exported as the app model because it is better offline (val 0.81, test 0.77); there is no browser gain to claim.
+
+## After 50 clips per sign (2026-11-30)
+
+Browser replay of the 100 test clips with the new four-model ensemble: 83/100 top-1, 95/100 top-3 (previous: 77, 90). Remaining misses: `book` 2/5 (all to `boat`, the known one-hand look-alike), `can` 3/5 (to `boat`, `apple`), `cat` 3/5 (to `blue`, `book`), `cloud` 3/5 (to `cat`, `chocolate`). The `another` and `boat` attractor effect shrank: `boat` is now 5/5 and `another` 4/5. Every other sign scores 4/5 or 5/5. The harness hangs did not recur this run.
