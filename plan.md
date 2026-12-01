@@ -505,3 +505,9 @@ Check for stacked tracking exceptions, inconsistent failure messages, unused exp
 ### Phase 5 review — pending
 
 Remove obsolete diagnostics and abandoned paths, verify credits and production assets, and re-run the accepted core behavior before final delivery.
+
+## Nov 30 — Unknown-class trial (evidence, not shipped)
+
+- **Setup:** 20-sign v3 hands-only GRU (seed 20261109, hidden 48) plus an `unknown` class: 149 real unseen-sign train clips (30 signs), 59 val clips (20 signs), 60 test clips (20 signs), sign-disjoint across roles, plus 100 synthetic non-signing sequences.
+- **Result (single run, test split):** unseen-sign rejection **25/60 (42%)**; closed-set recall **74/100** (previous 20-sign single model scored 82% on test after more data); 11 of 100 real signs were wrongly sent to `unknown`. The 70% gate failed.
+- **Decision:** not shipped. The live ensemble and its "Not sure" confidence gate are unchanged. Unknown rejection stays open and moves to Phase 5; options are a tuned confidence/margin threshold, more negative signs, or a separate rejector. Evidence: `training-artifacts/popsign-unknown-gru/evaluation.json` (ignored).
