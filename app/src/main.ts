@@ -2,7 +2,7 @@ import { Camera } from "./camera";
 import { CaptureController } from "./capture-controller";
 import { Overlay } from "./overlay";
 import type { SequenceDiagnostics } from "./preprocessing";
-import { Recognizer, type RankedCandidate } from "./recognizer";
+import { LIKELY_MATCH_THRESHOLD, Recognizer, type RankedCandidate } from "./recognizer";
 import { loadSignFacts, lookAlikeMessage } from "./facts";
 import { SignGuide } from "./sign-guide";
 import { Tracker, type TrackingFrame } from "./tracker";
@@ -18,6 +18,7 @@ const showLabels = $<HTMLInputElement>("show-labels");
 const statusEl = $("status");
 const resultsEl = $("results");
 const candidateList = $("candidate-list");
+const resultsTitle = $("results-title");
 const lookAlikeNote = $("lookalike-note");
 const scanFeedback = $("scan-feedback");
 const scanPhase = $("scan-phase");
@@ -92,6 +93,8 @@ function showCandidates(candidates: RankedCandidate[]): void {
     item.append(label, score, guideLink);
     return item;
   }));
+  const likely = candidates[0].score >= LIKELY_MATCH_THRESHOLD;
+  resultsTitle.textContent = likely ? "Likely match — check the alternatives" : "No close match — possible signs";
   resultsEl.hidden = false;
   lookAlikeNote.hidden = true;
   void loadSignFacts().then((facts) => {
@@ -117,7 +120,9 @@ const capture = new CaptureController(
       };
       diagnosticBtn.disabled = false;
       showCandidates(candidates);
-      setStatus("Not sure—compare these possible matches, or try again for clarity.");
+      setStatus(candidates[0].score >= LIKELY_MATCH_THRESHOLD
+        ? "Likely match—compare the alternatives to be sure."
+        : "Not sure—compare these possible matches, or try again for clarity.");
       scanPhase.textContent = "Final possible match";
       liveMatch.textContent = candidates[0].label;
       liveMatch.hidden = false;

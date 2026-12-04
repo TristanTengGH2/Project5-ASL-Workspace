@@ -14,6 +14,11 @@ interface SignCatalog {
   signs: Array<{ id: string; displayGloss: string; status: string }>;
 }
 
+// Top-probability cutoff for calling a result a likely match. Chosen on validation signers and
+// checked once on test: it kept 77% of real signs (95% correct) and withheld about 58% of unseen
+// signs. See training/evaluate_ensemble_rejection.py and the Dec 4 entry in plan.md.
+export const LIKELY_MATCH_THRESHOLD = 0.7;
+
 export interface RankedCandidate { id: string; label: string; score: number }
 
 export class Recognizer {
