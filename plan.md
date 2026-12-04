@@ -480,9 +480,18 @@ For every later test, record the date, commit, environment, exact action, observ
 
 A project this size invites Agents to pile on code. Redirect them away from bloat, stacked patches, obsolete features, and edge cases that a simpler design or code-structure rule would prevent. At the end of Phases 3, 4, and 5, have the Agent identify these problems, then decide yourself what to change. Record what it found, what you decided and why, and the result. Update the architecture in `spec.md` if the structure changes.
 
-### Phase 3 review — pending
+### Phase 3 review — done Dec 4
 
 Check for duplicate browser/offline preprocessing, model-specific logic leaking into interface code, and more than one source of truth for landmark capture or labels.
+
+**What the Agent found:**
+
+1. **Browser and offline preprocessing are two implementations by necessity** (TypeScript in `app/src/preprocessing.ts`, Python in `training/landmark_contract_v3.py`), tied together by the versioned contract file `training/landmark-contract.v3.json` and by replay parity checks (`training/compare_browser_replay.py`, `compare_browser_capture.py`). The parity check is run by hand, not by `npm test`. *Proposal: leave as is; an automated parity test would need stored tensors that the privacy rule keeps out of git.*
+2. **Model details leaking into interface code:** `main.ts` hard-coded the tensor shape `[48, 134]` and the variant name `hands-only-134` in the diagnostics export, duplicating constants in `preprocessing.ts`. *Fixed Dec 4:* both now come from `FRAME_FEATURES` and `NORMALIZED_FRAMES`. The model loader still checks that the model metadata matches those constants, so a model with a different feature count fails loudly at load.
+3. **Sources of truth for labels:** one. The recognizer takes labels from `sign-recognizer.json` and checks them against the supported signs in the catalog at load; a mismatch stops the app with a clear message. Landmark capture has one path (`tracker.ts` into `preprocessing.ts`); the worker spike is a separate reference, not a second capture path.
+4. **Remaining hard-coded value:** `contractVersion: 3` in the diagnostics export. It documents which contract produced the tensor and changes only with a new contract, so it was left.
+
+**Result:** type-check, 19 tests and the production build pass after the change. No Developer decision was needed (no deletions).
 
 ### Phase 4 review — findings Nov 30, awaiting the Developer's decisions
 

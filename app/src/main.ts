@@ -1,7 +1,7 @@
 import { Camera } from "./camera";
 import { CaptureController } from "./capture-controller";
 import { Overlay } from "./overlay";
-import type { SequenceDiagnostics } from "./preprocessing";
+import { FRAME_FEATURES, NORMALIZED_FRAMES, type SequenceDiagnostics } from "./preprocessing";
 import { LIKELY_MATCH_THRESHOLD, Recognizer, type RankedCandidate } from "./recognizer";
 import { loadSignFacts, lookAlikeMessage } from "./facts";
 import { SignGuide } from "./sign-guide";
@@ -112,8 +112,8 @@ const capture = new CaptureController(
       latestDiagnostic = {
         createdAt: new Date().toISOString(),
         contractVersion: 3,
-        variant: "hands-only-134",
-        tensorShape: [48, 134],
+        variant: `hands-only-${FRAME_FEATURES}`,
+        tensorShape: [NORMALIZED_FRAMES, FRAME_FEATURES],
         diagnostics,
         tensor: Array.from(sequence),
         browserRanking: candidates,
