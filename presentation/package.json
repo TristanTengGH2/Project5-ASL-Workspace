@@ -12,5 +12,8 @@
   "type": "commonjs",
   "dependencies": {
     "reveal.js": "^6.0.2"
+  },
+  "devDependencies": {
+    "qrcode": "^1.5.4"
   }
 }

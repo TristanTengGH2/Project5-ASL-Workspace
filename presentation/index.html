@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Handshape: showcase</title>
+  <title>Handshape showcase</title>
   <link rel="stylesheet" href="node_modules/reveal.js/dist/reset.css">
   <link rel="stylesheet" href="node_modules/reveal.js/dist/reveal.css">
   <link rel="stylesheet" href="node_modules/reveal.js/dist/theme/black.css">
@@ -29,6 +29,23 @@
     .shot { width: 100%; border: 1px solid #2c4a68; border-radius: 10px; }
     table { font-size: 0.8em; border-collapse: collapse; }
     th, td { padding: 0.35em 0.8em; border-bottom: 1px solid #2c4a68; text-align: left; }
+    .tagline { font-size: 2.1em; font-weight: 700; line-height: 1.15; margin: 0.2em 0 0.5em; }
+    .pills { display: flex; gap: 0.6em; flex-wrap: wrap; margin-top: 1em; }
+    .pills span { border: 1px solid var(--coral); color: var(--coral); border-radius: 999px; padding: 0.25em 0.9em; font-size: 0.85em; }
+    .title-row { display: grid; grid-template-columns: 170px 1fr; gap: 1.6em; align-items: center; }
+    figure { margin: 0; }
+    figcaption { color: var(--muted); font-size: 0.8em; margin-top: 0.5em; }
+    .bars { margin: 0.4em 0 0.8em; }
+    .bar-label { font-size: 0.85em; margin: 0.7em 0 0.25em; }
+    .bar { height: 1.5em; border-radius: 8px; background: #12263a; position: relative; }
+    .bar i { display: block; height: 100%; border-radius: 8px; background: #5b7791; }
+    .bar i.win { background: var(--coral); }
+    .bar b { position: absolute; left: 0.7em; top: 0; line-height: 1.5em; font-size: 0.85em; color: #fff; }
+    .bar i.win + b { color: var(--navy); }
+    .qr { width: 230px; border-radius: 12px; }
+    .link { font-size: 1.35em; font-weight: 700; color: var(--coral); }
+    .reveal .progress { color: var(--coral); }
+    .reveal .slide-number { color: var(--muted); background: transparent; }
   </style>
 </head>
 <body>
@@ -36,130 +53,105 @@
   <div class="slides">
 
     <section>
-      <img class="logo" src="logo.png" alt="Handshape logo: an open hand outline with coral points on the fingertips and palm">
-      <h1>Handshape</h1>
-      <p>Show a sign to your webcam. See what it might be.</p>
-      <p class="muted">Free, runs in your browser, and your video never leaves your device.</p>
-      <aside class="notes">One sentence: you show a sign to the camera, it suggests what the sign might be, and it shows you how to make it.</aside>
-    </section>
-
-    <section>
-      <h2>Why I made this</h2>
-      <ul>
-        <li>My friend's sister is deaf. Watching how hard communication can be, I wanted something that helps people learn ASL and check that they're signing it right.</li>
-        <li>Say you see a sign and have no idea what it means. You can't search for it, because search needs a word, and the word is exactly what you're missing.</li>
-        <li>There are already good ASL tools, so I wasn't trying to be first. I wanted one that's <span class="accent">free, needs only a webcam, and is upfront when it isn't sure</span>.</li>
-      </ul>
-      <p class="muted">Made for hearing family, friends and classmates learning ASL. A learning aid, not a replacement for interpreters.</p>
-    </section>
-
-    <section>
-      <h2>What you can do with it</h2>
-      <div class="cols">
-        <ol>
-          <li><strong>Scan a sign.</strong> It waits for your hand, counts down, then watches you sign once.</li>
-          <li><strong>Get a few guesses.</strong> Each comes with a score and a plain label: <em>Likely match</em> or <em>No close match</em>.</li>
-          <li><strong>See how it's done.</strong> A simple hand diagram shows the sign, with its handshape, location and movement in words.</li>
-          <li><strong>Browse the 20 signs</strong> and filter by hands, location or movement.</li>
-        </ol>
-        <img class="shot" src="app-screenshot.png" alt="The Handshape home screen: a dark page with buttons Start camera, Scan a sign, How to sign and About and credits">
+      <div class="title-row">
+        <img class="logo" src="logo.png" alt="Handshape logo: an open hand outline with coral points on the fingertips and palm">
+        <div>
+          <h1 style="margin:0">Handshape</h1>
+          <p class="tagline">Show a sign to your webcam.<br><span class="accent">See what it might be.</span></p>
+        </div>
       </div>
-      <p class="muted">Try it: tristantenggh2.github.io/Project5-ASL-Workspace</p>
+      <div class="pills"><span>Free</span><span>Runs in your browser</span><span>Your video stays on your device</span><span>20 signs so far</span></div>
+      <aside class="notes">TIMING (5 to 6 slides): keep slides 1 to 2 under a minute, give the live demo on slide 3 the most time, then slides 4 to 6 about a minute each. BACKUP: if the camera or network fails, the screenshot on slide 3 and the How to sign guide still tell the story. Open with the one-liner: Handshape lets you show an ASL sign to your webcam and get a few guesses at what it is, plus a picture of how it is made. Free, private, and honest about what it does not know.</aside>
     </section>
 
     <section>
-      <h2>How it works, in plain terms</h2>
+      <h2>Who it's for, and how it should feel</h2>
+      <div class="cols">
+        <div>
+          <h3 class="accent">Who</h3>
+          <p>Hearing family, friends and classmates learning ASL to talk with Deaf signers.</p>
+          <p>They've seen a sign they don't know, or want to check one they practiced.</p>
+          <p class="muted">A learning aid, not a replacement for interpreters.</p>
+        </div>
+        <div>
+          <h3 class="accent">The feeling: honest and low-pressure</h3>
+          <ul>
+            <li class="fragment">It shows you what it can see: your hands, tracked live.</li>
+            <li class="fragment">It tells you how sure it is.</li>
+            <li class="fragment">If tracking fails, it never makes that look like <em>your</em> mistake.</li>
+          </ul>
+        </div>
+      </div>
+      <aside class="notes">Why it matters: my friend's sister is deaf, and I have seen how limited communication can be without easy access to ASL. If you see a sign you don't know you cannot search for it, because search needs a word. Other ASL tools exist; I wanted one that is free, needs only a webcam, and is upfront when it is unsure. Honest and low-pressure is the goal from my pitch.</aside>
+    </section>
+
+    <section>
+      <h2>The experience</h2>
+      <div class="cols" style="grid-template-columns: 1fr 1.15fr;">
+        <ol>
+          <li class="fragment"><strong>Start the camera</strong> and see your hands tracked.</li>
+          <li class="fragment"><strong>Scan a sign.</strong> It counts down and watches you sign once.</li>
+          <li class="fragment"><strong>Read the guesses,</strong> each with a score and a plain label: <em>Likely match</em> or <em>No close match</em>.</li>
+          <li class="fragment"><strong>Open "How to sign"</strong> to see the hand's path and shape, with its handshape, location and movement in words.</li>
+        </ol>
+        <figure>
+          <img class="shot" src="how-to-sign.png" alt="The How to sign guide for the sign apple: a list of 20 signs with filters, the facts one hand, starts at head, and two diagrams showing where the hand moves and its hand shape">
+          <figcaption>The guide for <em>apple</em>. No camera needed.</figcaption>
+        </figure>
+      </div>
+      <aside class="notes">If the camera cooperates, do a live scan here: start camera, scan a sign like apple or awake, point out the Likely match label and the alternatives. If not, open How to sign and walk through apple: the facts on the left come from ASL-LEX, the two pictures show where the hand moves and the handshape.</aside>
+    </section>
+
+    <section>
+      <h2>How it works</h2>
       <div class="flow">
         <span class="step">Your webcam</span><span class="arrow">→</span>
         <span class="step">Finds your hands</span><span class="arrow">→</span>
-        <span class="step">Turns their movement into numbers</span><span class="arrow">→</span>
+        <span class="step">Turns motion into numbers</span><span class="arrow">→</span>
         <span class="step">Four small models vote</span><span class="arrow">→</span>
-        <span class="step">A ranked list of guesses</span>
+        <span class="step">Ranked guesses</span>
       </div>
-      <ul style="margin-top:1.2em">
-        <li>It never looks at your face or room. The models only see numbers describing where your fingers are and how they move.</li>
-        <li>Everything runs in your browser. The models together are under 1 MB, so there's no server and nothing to upload.</li>
-      </ul>
-      <aside class="notes">Hand finding is Google MediaPipe. Each sign becomes 48 frames of 134 hand numbers. The four models are small GRU networks run with ONNX Runtime Web, and their probabilities are averaged.</aside>
-    </section>
-
-    <section>
-      <h2>Where the signs came from</h2>
-      <ul>
-        <li><strong>PopSign</strong> supplied the example videos: about 50 per sign to teach the models, and different signers to test them.</li>
-        <li><strong>ASL-LEX</strong> supplied the written facts about each sign: its handshape, where it's made and how it moves.</li>
-        <li><strong>MediaPipe</strong>, from Google, finds the hands.</li>
-        <li>All three are openly licensed and credited in the app. I also read the license for another dataset, ASL Citizen, and decided not to use it. It limits sharing, and my email asking about it bounced.</li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Does it actually work?</h2>
+      <p style="margin:0.7em 0 0.4em">All in your browser. The models see numbers about your fingers, never your face or room.</p>
       <div class="cols">
-        <div class="stat"><div class="big">83 of 100</div><p>test videos: the right sign came out first</p></div>
-        <div class="stat"><div class="big">95 of 100</div><p>the right sign was in the top three</p></div>
+        <div class="stat"><div class="big" style="font-size:2em">83 / 100</div><p>test clips: right sign ranked first</p></div>
+        <div class="stat"><div class="big" style="font-size:2em">95 / 100</div><p>right sign in the top three</p></div>
       </div>
-      <ul style="margin-top:1em">
-        <li>The test videos show people the models never saw during training, 5 videos for each of the 20 signs.</li>
-        <li>More example videos and four models voting instead of one took it from 74% to 83%.</li>
-        <li>These are recorded clips, not live webcam use, so real life will be a bit rougher.</li>
-      </ul>
+      <p style="margin-top:0.6em">Weak spot: <strong>two-handed signs</strong>. It watches one hand, so <em>book</em> is often read as <em>boat</em>.</p>
+      <p class="muted" style="margin:0">Recorded test clips, from signers the model never saw. Live webcams will be rougher.</p>
+      <aside class="notes">Hand finding is Google MediaPipe. Each sign becomes 48 frames of 134 numbers describing hand shape and motion. Four small GRU networks run in the browser with ONNX Runtime Web and their probabilities are averaged. Trained on PopSign v1.0 videos, about 50 per sign, and ASL-LEX 2.0 supplies the written facts; both CC BY 4.0. Test: 5 clips per sign for 20 signs from different signers; replayed through the real browser pipeline. Weak spots: it watches only one hand, so book and boat get confused (book right 2 in 5).</aside>
     </section>
 
     <section>
-      <h2>Where it still gets it wrong</h2>
-      <ul>
-        <li><strong>It only watches one hand.</strong> Many signs use two. <em>Book</em> is the clearest example: it got it right just 2 times in 5, mixing it up with <em>boat</em>.</li>
-        <li><strong>It only knows 20 signs.</strong> It can't recognize anything outside that list.</li>
-        <li>The how-to diagrams for the ten two-handed signs show just one hand. Fixing that needs a fluent signer to record them.</li>
-      </ul>
-      <p class="muted">A full sign-by-sign list of mistakes is in the project files.</p>
+      <h2>A key decision: admit what it doesn't know</h2>
+      <p style="margin-bottom:0.2em">A sign outside its 20 shouldn't get a confident answer. I tried two fixes and measured both on signs it had never seen.</p>
+      <div class="bars">
+        <div class="bar-label">Teach it an "unknown" category <span class="muted">(dropped: real signs fell from 82% to 74% right)</span></div>
+        <div class="bar"><i style="width:42%"></i><b>42% of unknown signs caught</b></div>
+        <div class="bar-label">Call low-confidence results "No close match" <span class="muted">(shipped: 77% of real signs still answered, 95% of those right)</span></div>
+        <div class="bar"><i class="win" style="width:58%"></i><b>58% of unknown signs caught</b></div>
+      </div>
+      <p>Still imperfect, so the app always shows alternatives and says it may be wrong.</p>
+      <aside class="notes">I tested the retraining idea first and it was worse on both counts, so I did not ship it. The cutoff is 0.70 on the top score, picked on validation signers and checked once on test. About 2 in 5 unknown signs still look like a likely match. Related scope cuts if asked: it watches one hand only; recording the ten two-handed references needs a fluent signer, so that is deferred; Learn mode was held back to protect the lookup experience.</aside>
     </section>
 
     <section>
-      <h2>What about signs it doesn't know?</h2>
-      <p>A sign outside the 20 shouldn't get a confident answer. I tried two ways to handle that.</p>
-      <table>
-        <tr><th>Approach</th><th>Unknown signs caught</th><th>Side effect</th></tr>
-        <tr><td>Teach it an "unknown" category</td><td>42%</td><td>Real signs got worse: 74% right, down from 82%</td></tr>
-        <tr><td>Call low-confidence results "No close match"</td><td class="accent">58%</td><td>Still 77% of real signs get answered, and 95% of those are right</td></tr>
-      </table>
-      <ul style="margin-top:1em">
-        <li>I tested the first idea, saw it wasn't good enough, and didn't ship it.</li>
-        <li>It's not perfect. About 2 in 5 unknown signs still look like a "Likely match", so the app always shows alternatives.</li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Privacy and accessibility</h2>
-      <ul>
-        <li>No account, no server, no tracking. Your video stays in your browser tab and isn't saved.</li>
-        <li>An automated accessibility checker found no problems on the main page or either pop-up.</li>
-        <li>I also went through the whole app with only a keyboard, and it works.</li>
-        <li>Still to do: test it with a screen reader.</li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Building it with an AI assistant</h2>
-      <ul>
-        <li>I made the decisions. The assistant did the digging, the building and the reporting.</li>
-        <li>The rules that helped: stop and check before big changes, never delete anything without asking, show it working before calling it done.</li>
-        <li>Some of the best moments were checks that proved a first guess wrong. A prototype we were about to delete turned out to be the design we'd already tested.</li>
-      </ul>
-      <p class="muted">Draft. Please rewrite this slide in your own words.</p>
-    </section>
-
-    <section>
-      <h2>What's next</h2>
-      <ul>
-        <li>Have a fluent signer record the ten two-handed signs, then teach the app to use both hands.</li>
-        <li>Get better at spotting signs it doesn't know, then add more signs a few at a time.</li>
-        <li>Test with a screen reader, and with real people on real webcams.</li>
-        <li>Add a practice mode that gives feedback on your own signing.</li>
-      </ul>
-      <p style="margin-top:1.2em"><strong class="accent">Try it:</strong> tristantenggh2.github.io/Project5-ASL-Workspace</p>
-      <p class="muted">Code and notes: github.com/TristanTengGH2/Project5-ASL-Workspace</p>
+      <h2>Try it</h2>
+      <div class="cols" style="grid-template-columns: 1.3fr 1fr; align-items:center;">
+        <div>
+          <p class="link">tristantenggh2.github.io/<wbr>Project5-ASL-Workspace</p>
+          <ul>
+            <li>Open it on a laptop or desktop with a webcam and allow camera access.</li>
+            <li>No account, no install.</li>
+            <li>Try signing <em>apple</em>, <em>awake</em> or <em>closet</em>, or browse all 20 under <em>How to sign</em>.</li>
+          </ul>
+          <p class="muted">Code and notes: github.com/TristanTengGH2/Project5-ASL-Workspace</p>
+        </div>
+        <figure>
+          <img class="qr" src="qr.svg" alt="QR code that opens the Handshape live site">
+          <figcaption>Scan to open the app</figcaption>
+        </figure>
+      </div>
+      <aside class="notes">Leave this slide up during questions. The QR code opens the live site; phones can open the How to sign guide, but scanning needs a laptop webcam for the best results.</aside>
     </section>
 
   </div>
@@ -167,7 +159,7 @@
 <script src="node_modules/reveal.js/dist/reveal.js"></script>
 <script src="node_modules/reveal.js/dist/plugin/notes.js"></script>
 <script>
-  Reveal.initialize({ hash: true, width: 1280, height: 720, margin: 0.06, transition: "slide", plugins: [RevealNotes] });
+  Reveal.initialize({ hash: true, width: 1280, height: 720, margin: 0.06, transition: "fade", slideNumber: "c/t", plugins: [RevealNotes] });
 </script>
 </body>
 </html>
