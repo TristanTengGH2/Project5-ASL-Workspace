@@ -56,6 +56,29 @@ def drop_body_anchors(features: np.ndarray) -> np.ndarray:
     return features[..., :-BODY_BLOCK_WIDTH]
 
 
+def augment_batch(
+    batch: torch.Tensor, noise: float, warp: float, generator: torch.Generator
+) -> torch.Tensor:
+    """Training-time augmentation on standardized sequences (batch, frames, features).
+
+    Time warp resamples each sequence at a random speed (1 +/- warp) by linear interpolation,
+    imitating signers who sign faster or slower; noise adds small Gaussian jitter to every value,
+    imitating tracker error. Both are off by default so earlier runs stay reproducible.
+    """
+    if warp > 0:
+        count, frames, _ = batch.shape
+        speed = 1.0 + warp * (2 * torch.rand(count, 1, generator=generator) - 1)
+        position = (torch.arange(frames, dtype=torch.float32)[None, :] * speed).clamp(0, frames - 1)
+        lower = position.floor().long()
+        upper = (lower + 1).clamp(max=frames - 1)
+        weight = (position - lower.float())[:, :, None]
+        rows = torch.arange(count)[:, None]
+        batch = batch[rows, lower] * (1 - weight) + batch[rows, upper] * weight
+    if noise > 0:
+        batch = batch + noise * torch.randn(batch.shape, generator=generator)
+    return batch
+
+
 class SequenceGRU(nn.Module):
     def __init__(self, input_size: int, hidden_size: int, class_count: int, dropout: float):
         super().__init__()
@@ -261,6 +284,8 @@ def main() -> int:
     parser.add_argument("--max-epochs", type=int, default=300)
     parser.add_argument("--patience", type=int, default=35)
     parser.add_argument("--target-accuracy", type=float, default=0.70)
+    parser.add_argument("--augment-noise", type=float, default=0.0, help="Std of Gaussian jitter on standardized features")
+    parser.add_argument("--augment-warp", type=float, default=0.0, help="Random time-speed change, for example 0.15 for +/-15%%")
     parser.add_argument(
         "--drop-head-offsets",
         action="store_true",
@@ -329,6 +354,7 @@ def main() -> int:
         generator=torch.Generator().manual_seed(args.seed),
     )
 
+    augment_generator = torch.Generator().manual_seed(args.seed + 1)
     model = SequenceGRU(train_features.shape[2], args.hidden_size, len(labels), args.dropout)
     optimizer = torch.optim.AdamW(
         model.parameters(), lr=args.learning_rate, weight_decay=args.weight_decay
@@ -343,6 +369,9 @@ def main() -> int:
         model.train()
         epoch_loss = 0.0
         for batch_features, batch_targets in train_loader:
+            batch_features = augment_batch(
+                batch_features, args.augment_noise, args.augment_warp, augment_generator
+            )
             optimizer.zero_grad()
             loss = loss_function(model(batch_features), batch_targets)
             loss.backward()
@@ -417,6 +446,7 @@ def main() -> int:
         "contractVersion": manifest["contractVersion"],
         "contractSha256": manifest["contractSha256"],
         "dropHeadOffsets": args.drop_head_offsets,
+        "augmentation": {"noise": args.augment_noise, "warp": args.augment_warp},
         "dropBodyAnchors": args.drop_body_anchors,
         "sourceDataset": manifest.get("sourceDataset", {"name": "PopSign ASL v1.0"}),
         "splitCounts": split_counts,
