@@ -30,11 +30,11 @@ Handshape is a free web app for looking up one American Sign Language (ASL) sign
 **How they changed:**
 - Recognition ended up using the signing hand only (see Key decisions). Two-hand tracking still runs, but the model does not use the second hand.
 - "Unknown handling" became a confidence cutoff, not a separate "unknown" category.
-- Learn mode, saved attempts, uploads and an LLM re-ranker stayed stretch goals and were not built. **[Confirm.]**
+- Learn mode, saved attempts, uploads and an LLM re-ranker stayed stretch goals and were not built.
 
 ## Starting point and tech stack
 
-I started from the course's project template, which supplied the working documents and rules for working with an AI Agent. The app, the training pipeline and the data work were all built from scratch on top of it. As the project went on it slowly went off the rails: it seemed laggy and unwieldy. **[Say in your own words what was laggy: the sessions, the tools, or the app itself.]**
+I started from the course's project template, which supplied the working documents and rules for working with an AI Agent. The app, the training pipeline and the data work were all built from scratch on top of it. As the project went on it slowly went off the rails, and the app itself seemed laggy. **[Add what you noticed: when it lagged, and what you did about it.]**
 
 | Part | Choice | Why |
 |---|---|---|
@@ -84,7 +84,7 @@ Phases: pitch and approval, tracking and a first model (Phase 2), a working brow
 
 **Scope cuts:** Learn mode and uploads; recordings for the ten two-handed "How to sign" references (the guide shows only the signing hand for those, with a drawn mirrored second hand for four of them).
 
-**Correcting the Agent. [Confirm these and pick the one you want to tell]:** the Agent first proposed deleting the Phase 3 worker prototype as abandoned; when you asked what that meant, it checked the plan and found it was the tested design for keeping tracking from freezing the page, so it was kept. Other corrections: an unverified author name the Agent wrote in the About dialog was removed, and the Agent's claim that failures were length-related was tested and refuted.
+**Correcting the Agent:** the Agent first proposed deleting the Phase 3 worker prototype as abandoned; when you asked what that meant, it checked the plan and found it was the tested design for keeping tracking from freezing the page, so it was kept. Other corrections: an unverified author name the Agent wrote in the About dialog was removed, and the Agent's claim that failures were length-related was tested and refuted.
 
 ## Testing and results
 
@@ -92,7 +92,7 @@ Phases: pitch and approval, tracking and a first model (Phase 2), a working brow
 - **Honest limits:** these are recorded clips, not live webcams; live results can differ. Weak signs: `book` 2/5, and `can`, `cat`, `cloud` 3/5 (see `failure-list.md`).
 - **Unseen signs:** 58% withheld, 42% still get a *Likely match*.
 - **Accessibility:** axe-core, 0 violations (main page and both dialogs); keyboard-only walkthrough passed; contrast computed by hand. Not yet tested with a screen reader.
-- **Peer review: [what reviewers said and what you changed in response. I have no record of peer feedback.]**
+- **Peer review:** no formal review. Someone tried it informally. **[What did they say, and did you change anything because of it?]**
 - **Against the goals:** local, honest, low-pressure experience: met for the 20 signs. Two-hand tracking: tracked but not used by the model. Unknown handling: partial. Stretch goals: not built. **[Add your own judgment.]**
 
 ## Reflection
