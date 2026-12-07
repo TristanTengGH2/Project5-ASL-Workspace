@@ -424,3 +424,17 @@ still lack a recorded second hand.
 ## Ensemble export
 
 `export_temporal_onnx.py --checkpoint a.pt b.pt c.pt d.pt ...` exports several same-data checkpoints (same labels, shape and standardizer) as one ONNX that outputs the log of the averaged softmax probabilities, so the app's softmax gives the averaged probabilities and no browser code changes. The Nov 30 app model uses seeds 20261109, 1, 2, 3 (training-artifacts `popsign-twenty-sign-gru-v3-hands-only` and `...-seed1/2/3`). The recognizer ONNX and JSON in `app/public/models/` are committed so GitHub Pages can build; the MediaPipe models are fetched by `npm run fetch-assets`.
+
+## Which scripts the current pipeline uses
+
+Current (contract v3, PopSign, the shipped ensemble):
+
+- `download_catalog_sample.py`: fetch PopSign clips for chosen signs and splits.
+- `extract_landmarks.py` with `landmark_contract_v3.py` and `landmark-contract.v3.json` (tested by `test_landmark_contract_v3.py`): clips to landmark tensors.
+- `merge_extraction_manifests.py`, `label_unknown_negatives.py`: combine extractions and label unseen-sign negatives.
+- `train_temporal_model.py`, `export_temporal_onnx.py`: train the bidirectional GRU members and export the averaged ONNX ensemble.
+- `evaluate_ensemble_rejection.py`: choose and check the "likely match" cutoff on the shipped ensemble.
+- `compare_browser_replay.py`: compare the browser pipeline with the offline pipeline.
+- `build_sign_facts.py`, `build_sign_references.py`, `merge_reference_takes.py`: sign facts and "How to sign" references.
+
+Earlier experiments, kept as evidence for `plan.md` and `research.md` and not used by the app or the shipped model: the Google five-sign and letter-transfer scripts (`import_google_landmarks.py`, `extract_letter_landmarks.py`, `evaluate_letter_transfer.py`, `measure_letter_detection.py`), the contract v1 and v2 files and `landmark_contract_v2.py`, and the baseline, fidelity and interval-review scripts (`evaluate_baseline.py`, `evaluate_temporal_transfer.py`, `evaluate_temporal_fidelity.py`, `render_*`, `rank_popsign_screening.py`, `report_popsign_checkpoint.py`, `evaluate_unknown_rejection.py`, `compare_browser_capture.py`, `download_popsign_sample.py`, `audit_feature_sources.py`).
