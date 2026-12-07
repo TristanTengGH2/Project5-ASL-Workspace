@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+  <title id="t">How Handshape works</title>
+  <desc id="d">Webcam video goes to hand tracking, then a 48 frame by 134 feature sequence, then four small models whose answers are averaged, then a ranked list. A sign catalog supplies names and how-to-sign facts. Everything runs inside the browser.</desc>
+  <rect width="960" height="330" fill="#ffffff"/>
+  <rect x="10" y="10" width="940" height="310" rx="16" fill="none" stroke="#162d44" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="28" y="38" font-size="16" fill="#162d44" font-weight="700">Everything below runs inside your browser tab. Video is never uploaded.</text>
+  <g font-size="16" fill="#0a1621" text-anchor="middle">
+    <rect x="30" y="90" width="150" height="80" rx="12" fill="#e8eff6" stroke="#162d44"/><text x="105" y="125">Webcam</text><text x="105" y="148" font-size="13" fill="#3b5168">live video</text>
+    <rect x="230" y="90" width="170" height="80" rx="12" fill="#e8eff6" stroke="#162d44"/><text x="315" y="125">Hand tracking</text><text x="315" y="148" font-size="13" fill="#3b5168">MediaPipe</text>
+    <rect x="450" y="90" width="170" height="80" rx="12" fill="#e8eff6" stroke="#162d44"/><text x="535" y="118">Motion as numbers</text><text x="535" y="140" font-size="13" fill="#3b5168">48 frames x 134</text><text x="535" y="158" font-size="13" fill="#3b5168">hand features</text>
+    <rect x="670" y="90" width="150" height="80" rx="12" fill="#e8eff6" stroke="#162d44"/><text x="745" y="118">4 small models</text><text x="745" y="140" font-size="13" fill="#3b5168">answers averaged</text><text x="745" y="158" font-size="13" fill="#3b5168">(ONNX Runtime)</text>
+    <rect x="850" y="90" width="90" height="80" rx="12" fill="#ea7765" stroke="#162d44"/><text x="895" y="125" font-weight="700">Ranked</text><text x="895" y="148" font-weight="700">guesses</text>
+    <rect x="450" y="225" width="370" height="60" rx="12" fill="#fff4f1" stroke="#ea7765"/><text x="635" y="250">Sign catalog: names, facts, how-to-sign diagrams</text><text x="635" y="270" font-size="13" fill="#3b5168">labels and facts (ASL-LEX); hand-landmark drawings</text>
+  </g>
+  <g stroke="#162d44" stroke-width="3" fill="none" marker-end="url(#a)">
+    <path d="M180 130H226"/><path d="M400 130H446"/><path d="M620 130H666"/><path d="M820 130H846"/>
+    <path d="M820 255H895V176" stroke="#ea7765"/>
+  </g>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#162d44"/></marker></defs>
+</svg>
