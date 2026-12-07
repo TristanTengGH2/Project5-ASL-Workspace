@@ -59,3 +59,7 @@ Four-model ensemble, 100 test clips: 75/100 top-1 (single model: 77/100). Two `c
 ## After 50 clips per sign (2026-11-30)
 
 Browser replay of the 100 test clips with the new four-model ensemble: 83/100 top-1, 95/100 top-3 (previous: 77, 90). Remaining misses: `book` 2/5 (all to `boat`, the known one-hand look-alike), `can` 3/5 (to `boat`, `apple`), `cat` 3/5 (to `blue`, `book`), `cloud` 3/5 (to `cat`, `chocolate`). The `another` and `boat` attractor effect shrank: `boat` is now 5/5 and `another` 4/5. Every other sign scores 4/5 or 5/5. The harness hangs did not recur this run.
+
+## Dec 7 recheck of the shipped ensemble
+
+Replayed the 100 test clips again in the browser harness after the threshold and text changes: 95 clips finished and all 95 gave the same top-1 label as the Nov 30 run (78/95 correct both times). The harness hung at clip 96–97 and had to be stopped, so the last clips were not rechecked. The hang is the open harness problem listed above (cause unknown); it is a test-tool issue, not seen in the app.

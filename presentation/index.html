@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Handshape: showcase</title>
+  <link rel="stylesheet" href="node_modules/reveal.js/dist/reset.css">
+  <link rel="stylesheet" href="node_modules/reveal.js/dist/reveal.css">
+  <link rel="stylesheet" href="node_modules/reveal.js/dist/theme/black.css">
+  <style>
+    :root { --navy: #0a1621; --coral: #ea7765; --ink: #f4f7fa; --muted: #b8c4d0; }
+    .reveal { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+    .reveal-viewport { background: var(--navy); }
+    .reveal h1, .reveal h2, .reveal h3 { text-transform: none; font-weight: 700; letter-spacing: 0; }
+    .reveal h2 { color: var(--ink); margin-bottom: 0.6em; }
+    .reveal .accent { color: var(--coral); }
+    .reveal section { text-align: left; font-size: 0.82em; }
+    .reveal ul, .reveal ol { display: block; margin-left: 1em; }
+    .reveal li { margin-bottom: 0.45em; }
+    .reveal .muted { color: var(--muted); font-size: 0.8em; }
+    .logo { background: #fff; border-radius: 14px; padding: 10px; width: 150px; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4em; align-items: start; }
+    .big { font-size: 2.6em; font-weight: 700; color: var(--coral); line-height: 1; }
+    .stat { background: #12263a; border-radius: 12px; padding: 0.7em 0.9em; }
+    .stat p { margin: 0.3em 0 0; }
+    .flow { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: center; font-size: 0.85em; }
+    .flow span.step { background: #12263a; border: 1px solid #2c4a68; border-radius: 10px; padding: 0.45em 0.7em; }
+    .flow span.arrow { color: var(--coral); }
+    .shot { width: 100%; border: 1px solid #2c4a68; border-radius: 10px; }
+    table { font-size: 0.8em; border-collapse: collapse; }
+    th, td { padding: 0.35em 0.8em; border-bottom: 1px solid #2c4a68; text-align: left; }
+  </style>
+</head>
+<body>
+<div class="reveal">
+  <div class="slides">
+
+    <section>
+      <img class="logo" src="logo.png" alt="Handshape logo: an open hand outline with coral points on the fingertips and palm">
+      <h1>Handshape</h1>
+      <p>Look up an ASL sign with your webcam.</p>
+      <p class="muted">A free browser app. Your video never leaves your device.</p>
+      <aside class="notes">Introduce the project in one sentence: show a sign to the camera, get ranked possible matches, and see how to make it.</aside>
+    </section>
+
+    <section>
+      <h2>Why I built it</h2>
+      <ul>
+        <li>My friend's sister is deaf. I have seen how limited communication is for people with little access to ASL, or to someone who can check a sign.</li>
+        <li>Learners hit a common wall: you saw a sign but do not know what it means, and a dictionary cannot be searched by a sign you cannot name.</li>
+        <li>I am not claiming a gap in ASL tools. Mine aims to be <span class="accent">free, webcam-only, honest about its limits</span>.</li>
+      </ul>
+      <p class="muted">For hearing family, friends and classmates learning ASL. A learning aid, not a replacement for interpreters.</p>
+    </section>
+
+    <section>
+      <h2>What it does</h2>
+      <div class="cols">
+        <ol>
+          <li><strong>Scan a sign.</strong> The app waits for your hand, counts down, and records one sign.</li>
+          <li><strong>See ranked possible matches</strong> with scores, labeled <em>Likely match</em> or <em>No close match</em>.</li>
+          <li><strong>How to sign.</strong> A skeleton reference, plus facts from ASL-LEX: handshape, location, movement.</li>
+          <li><strong>Browse and filter</strong> the 20 signs by hands, location and movement.</li>
+        </ol>
+        <img class="shot" src="app-screenshot.png" alt="The Handshape home screen: a dark page with buttons Start camera, Scan a sign, How to sign and About and credits">
+      </div>
+      <p class="muted">Live: tristantenggh2.github.io/Project5-ASL-Workspace</p>
+    </section>
+
+    <section>
+      <h2>How it works</h2>
+      <div class="flow">
+        <span class="step">Webcam</span><span class="arrow">→</span>
+        <span class="step">MediaPipe hand tracking (in the browser)</span><span class="arrow">→</span>
+        <span class="step">48 frames × 134 hand features</span><span class="arrow">→</span>
+        <span class="step">4 small GRU models, averaged (ONNX Runtime Web)</span><span class="arrow">→</span>
+        <span class="step">Ranked matches</span>
+      </div>
+      <ul style="margin-top:1.2em">
+        <li>The model sees only hand landmark numbers (shape and motion), not faces or backgrounds.</li>
+        <li>The whole model is under 1 MB, so it loads and runs on a laptop with no server.</li>
+        <li>One shared contract file keeps the browser and training code computing the same features.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Data and credits</h2>
+      <ul>
+        <li><strong>PopSign v1.0</strong> (CC BY 4.0): signed clips, about 50 per sign for training; tested on signers the model never saw.</li>
+        <li><strong>ASL-LEX 2.0</strong> (CC BY 4.0): handshape, location and movement facts.</li>
+        <li><strong>MediaPipe</strong> (Apache 2.0) for hand tracking.</li>
+        <li>I reviewed ASL Citizen's license (non-commercial, no redistribution) and used none of it. My email to ask about it bounced.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Does it work?</h2>
+      <div class="cols">
+        <div class="stat"><div class="big">83 / 100</div><p>test clips: right sign ranked first, in a headless browser replay of the real pipeline</p></div>
+        <div class="stat"><div class="big">95 / 100</div><p>right sign in the top three</p></div>
+      </div>
+      <ul style="margin-top:1em">
+        <li>Test signers are separate from training signers; 20 signs, 5 clips each.</li>
+        <li>Single-model test accuracy rose from 74% to 82% with more data (about 50 clips per sign); averaging four models gave the 83% above.</li>
+        <li>These are replayed recordings. Live webcam results can differ.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>What still fails</h2>
+      <ul>
+        <li><strong>The app ignores your second hand.</strong> <em>Book</em> was right only 2 of 5 times (read as <em>boat</em>), and <em>can</em>, <em>cat</em> and <em>cloud</em> 3 of 5.</li>
+        <li><strong>Only 20 signs.</strong> Anything else cannot be recognized.</li>
+        <li>For ten two-handed signs the "How to sign" reference shows only the signing hand. Recording them needs a fluent signer.</li>
+      </ul>
+      <p class="muted">Full per-sign list and audits are in the project's failure-list.md.</p>
+    </section>
+
+    <section>
+      <h2>Handling signs it does not know</h2>
+      <table>
+        <tr><th>Approach</th><th>Unseen signs withheld</th><th>Real signs handled</th></tr>
+        <tr><td>Retrain with an "unknown" class</td><td>42%</td><td>74% correct (down from 82%)</td></tr>
+        <tr><td>Confidence cutoff of 0.70 on the shipped model</td><td class="accent">58%</td><td>77% kept, 94.8% of those correct</td></tr>
+      </table>
+      <ul style="margin-top:1em">
+        <li>I tried retraining first, measured it, and did not ship it.</li>
+        <li>The cutoff was chosen on validation signers and checked once on test.</li>
+        <li>It is partial: about 2 in 5 unseen signs still get a "Likely match". The app says so, and always shows alternatives.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Privacy and accessibility</h2>
+      <ul>
+        <li>No account, no server, no analytics. Video is processed in the browser tab and is not stored.</li>
+        <li>Automated accessibility scan (axe-core): 0 violations on the main page and both dialogs.</li>
+        <li>Keyboard-only walkthrough: tab order, dialogs, Escape and focus return all work.</li>
+        <li>Not yet tested with a screen reader.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Working with an AI agent</h2>
+      <ul>
+        <li>I set the goals and made the decisions; the agent investigated, built and reported.</li>
+        <li>Rules that mattered: checkpoint before big changes, never delete without a yes, show the output before calling something done, push every verified step.</li>
+        <li>Useful moments were checks that overturned a first guess: a prototype I proposed deleting turned out to be the tested design, an unverified citation was removed, and a hunch about clip length was tested and refuted.</li>
+      </ul>
+      <p class="muted">Developer: please edit this slide to your own words.</p>
+    </section>
+
+    <section>
+      <h2>Next</h2>
+      <ul>
+        <li>Record the ten two-handed references with a fluent signer, then use both hands in recognition.</li>
+        <li>Improve recognition of unseen signs, and widen the vocabulary in stages.</li>
+        <li>Screen-reader testing and a live camera check with new users.</li>
+        <li>Learn mode (practice a sign and get feedback) once the lookup loop is solid.</li>
+      </ul>
+      <p style="margin-top:1.2em"><strong class="accent">Try it:</strong> tristantenggh2.github.io/Project5-ASL-Workspace</p>
+      <p class="muted">Code and evidence: github.com/TristanTengGH2/Project5-ASL-Workspace</p>
+    </section>
+
+  </div>
+</div>
+<script src="node_modules/reveal.js/dist/reveal.js"></script>
+<script src="node_modules/reveal.js/dist/plugin/notes.js"></script>
+<script>
+  Reveal.initialize({ hash: true, width: 1280, height: 720, margin: 0.06, transition: "slide", plugins: [RevealNotes] });
+</script>
+</body>
+</html>
