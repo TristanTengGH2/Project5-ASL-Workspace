@@ -26,6 +26,11 @@
     .flow { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: center; font-size: 0.85em; }
     .flow span.step { background: #12263a; border: 1px solid #2c4a68; border-radius: 10px; padding: 0.45em 0.7em; }
     .flow span.arrow { color: var(--coral); }
+    .pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.6em; }
+    .pipeline .step { position: relative; background: #12263a; border: 1px solid #2c4a68; border-radius: 10px; padding: 0.55em 0.6em; font-size: 0.78em; line-height: 1.2; }
+    .pipeline .step b { display: block; font-weight: 600; }
+    .pipeline .step small { display: block; margin-top: 0.35em; color: var(--coral); font-size: 0.8em; }
+    .pipeline .step:not(:last-child)::after { content: "\2192"; position: absolute; right: -1.3em; top: 50%; transform: translateY(-50%); color: var(--coral); }
     .shot { width: 100%; border: 1px solid #2c4a68; border-radius: 10px; }
     table { font-size: 0.8em; border-collapse: collapse; }
     th, td { padding: 0.35em 0.8em; border-bottom: 1px solid #2c4a68; text-align: left; }
@@ -103,12 +108,12 @@
 
     <section>
       <h2>How it works</h2>
-      <div class="flow">
-        <span class="step">Your webcam</span><span class="arrow">→</span>
-        <span class="step">Finds your hands</span><span class="arrow">→</span>
-        <span class="step">Turns motion into numbers</span><span class="arrow">→</span>
-        <span class="step">Four small models vote</span><span class="arrow">→</span>
-        <span class="step">Ranked guesses</span>
+      <div class="pipeline">
+        <div class="step"><b>Your webcam</b><small>browser camera</small></div>
+        <div class="step"><b>Finds your hands</b><small>Google MediaPipe</small></div>
+        <div class="step"><b>Turns motion into numbers</b><small>our own code (TypeScript)</small></div>
+        <div class="step"><b>Four small models vote</b><small>ONNX Runtime Web</small></div>
+        <div class="step"><b>Ranked guesses</b><small>shown in the page</small></div>
       </div>
       <p style="margin:0.7em 0 0.4em">All in your browser. The models see numbers about your fingers, never your face or room.</p>
       <div class="cols">
