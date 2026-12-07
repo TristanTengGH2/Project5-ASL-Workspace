@@ -1,14 +1,14 @@
 # Handshape: Project Breakdown (DRAFT for the Developer to rewrite)
 
-> Agent draft. Every number comes from the project files (`plan.md`, `failure-list.md`, `spec.md`). Items in **[brackets]** are things only the Developer knows or should say in their own voice. Rewrite freely; this is scaffolding, not the final text.
+> Agent draft. Name, date, motivation and starting point were provided by the Developer. Every number comes from the project files (`plan.md`, `failure-list.md`, `spec.md`). Items in **[brackets]** are things only the Developer knows or should say in their own voice. Rewrite freely; this is scaffolding, not the final text.
 
 <img src="logo.png" alt="Handshape logo: an open hand outline with coral points on the fingertips and palm" width="120">
 
 # Handshape
 
-**[Developer name]**
+**Tristan Teng**
 AET 330T AI Explorations, Fall 2026
-**[Date]**
+December 7, 2026
 
 Try it: https://tristantenggh2.github.io/Project5-ASL-Workspace/
 Repository: https://github.com/TristanTengGH2/Project5-ASL-Workspace
@@ -19,7 +19,7 @@ Repository: https://github.com/TristanTengGH2/Project5-ASL-Workspace
 
 ## Overview
 
-Handshape is a free web app for looking up one American Sign Language (ASL) sign at a time. You show a sign to your webcam and it suggests ranked possible matches from 20 signs, each with a score and a plain label (*Likely match* or *No close match*), then shows how the sign is made. It is for hearing family, friends and classmates learning ASL to talk with Deaf signers. **[In your words: why you built it. The pitch says it reminds you of your friend's sister, who is deaf.]** It is a learning aid, not a replacement for interpreters, and your video never leaves your browser.
+Handshape is a free web app for looking up one American Sign Language (ASL) sign at a time. You show a sign to your webcam and it suggests ranked possible matches from 20 signs, each with a score and a plain label (*Likely match* or *No close match*), then shows how the sign is made. It is for hearing family, friends and classmates learning ASL to talk with Deaf signers. I built it because of my friend's sister, who is deaf. I have seen how limited communication can be for people without easy access to ASL, or to someone who can check that they are signing it correctly. I wanted an easier way to look up a sign you have seen but do not know, since you cannot search for a sign the way you search for a word, and to check one you have practiced. It is a learning aid, not a replacement for interpreters, and your video never leaves your browser.
 
 ## Goals
 
@@ -34,7 +34,7 @@ Handshape is a free web app for looking up one American Sign Language (ASL) sign
 
 ## Starting point and tech stack
 
-**[Say whether you started from the course template and what was from scratch.]**
+I started from the course's project template, which supplied the working documents and rules for working with an AI Agent. The project then grew well beyond what the template anticipated: the app, the training pipeline and the data work were all built from scratch, and the workflow drifted from the template's plan as the technical problems turned out bigger than expected. **[Confirm this matches what you meant by "went off the rails", and add the specifics in your own words.]**
 
 | Part | Choice | Why |
 |---|---|---|
