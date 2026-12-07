@@ -34,7 +34,7 @@ Handshape is a free web app for looking up one American Sign Language (ASL) sign
 
 ## Starting point and tech stack
 
-I started from the course's project template, which supplied the working documents and rules for working with an AI Agent. The project then grew well beyond what the template anticipated: the app, the training pipeline and the data work were all built from scratch, and the workflow drifted from the template's plan as the technical problems turned out bigger than expected. **[Confirm this matches what you meant by "went off the rails", and add the specifics in your own words.]**
+I started from the course's project template, which supplied the working documents and rules for working with an AI Agent. The app, the training pipeline and the data work were all built from scratch on top of it. As the project went on it slowly went off the rails: it seemed laggy and unwieldy. **[Say in your own words what was laggy: the sessions, the tools, or the app itself.]**
 
 | Part | Choice | Why |
 |---|---|---|
