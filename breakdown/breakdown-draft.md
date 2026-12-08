@@ -88,7 +88,7 @@ Phases: pitch and approval, tracking and a first model (Phase 2), a working brow
 
 ## Testing and results
 
-- **Clips:** the shipped model was built from 1,193 PopSign clips (993 to train, 100 to tune, 100 to test on signers it never saw). About 2,600 PopSign clips were downloaded and tried across all experiments, plus 268 clips of signs outside the vocabulary for the unknown-sign tests.
+- **Clips:** the shipped model was built from 1,193 PopSign clips (993 to train, 100 to tune, 100 to test on signers it never saw). In total 2,364 different PopSign clips were downloaded across all experiments, plus 268 clips of signs outside the vocabulary for the unknown-sign tests.
 - **Accuracy on unseen signers:** in a headless-browser replay of the real pipeline over 100 test clips (20 signs, 5 each, signers not in training), the right sign was first **83 of 100** times and in the top three **95 of 100**. A recheck on Dec 7 matched the earlier labels on all 95 clips that finished (the test harness hung near the end, a tool problem, not an app problem).
 - **Honest limits:** these are recorded clips, not live webcams; live results can differ. Weak signs: `book` 2/5, and `can`, `cat`, `cloud` 3/5 (see `failure-list.md`).
 - **Unseen signs:** 58% withheld, 42% still get a *Likely match*.
