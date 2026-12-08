@@ -34,7 +34,7 @@ Handshape is a free web app for looking up one American Sign Language (ASL) sign
 
 ## Starting point and tech stack
 
-I started from the course's project template, which supplied the working documents and rules for working with an AI Agent. The app, the training pipeline and the data work were all built from scratch on top of it. As the project went on it slowly went off the rails, and the app itself seemed laggy. **[Add what you noticed: when it lagged, and what you did about it.]**
+I started from the course's project template, which supplied the working documents and rules for working with an AI Agent. The app, the training pipeline and the data work were all built from scratch on top of it. As the project went on it slowly went off the rails, and the live hand tracking felt slow in real time. **[Optional: when it felt slowest, and anything you tried.]**
 
 | Part | Choice | Why |
 |---|---|---|
@@ -54,7 +54,7 @@ The interface is a calm, high-contrast dark page with large readable type and th
 
 *The home screen before the camera starts.*
 
-Accessibility was part of the design: the dialogs are native `<dialog>` elements, the whole app works from the keyboard, and an automated axe-core scan found no violations on the main page or either dialog. **[Add anything you want to say about the logo and visual choices.]**
+Accessibility was part of the design: the dialogs are native `<dialog>` elements, the whole app works from the keyboard, and an automated axe-core scan found no violations on the main page or either dialog. The logo is an open hand with dots at the fingertips and palm. I drew it as a hand because that is the subject, and the dots are there to show how the tracking nodes work: the app follows points on your hand, not your face or your video.
 
 ## How the system works
 
@@ -97,10 +97,13 @@ Phases: pitch and approval, tracking and a first model (Phase 2), a working brow
 
 ## Reflection
 
-**[In your voice. Prompts, not answers:]**
-- What surprised you about working with an AI Agent?
-- What would you do differently, for example start with a smaller vocabulary, plan for two-handed signs earlier, or test on a live webcam sooner?
-- What is next: the two-handed recordings, better unknown-sign detection, more signs, and a Learn mode.
+Working with an AI Agent worked really well overall. The biggest limit was not the Agent but my plan: on the UT free plan I hit the credit limit a lot, which slowed the work and forced me to choose carefully what to spend credits on.
+
+If I started over I would narrow the scope more. The project grew past what I could comfortably finish, and the lag in real-time hand tracking was the thing that bothered me most when using it: it felt really slow. Next time I would look for a faster way to do real-time tracking early on, instead of accepting the speed of the first working version.
+
+My advice for someone starting a similar project: pick one feature and build it out one at a time, finishing and testing each before starting the next.
+
+**Where it could go next:** the two-handed recordings, better detection of signs it does not know, more signs, faster real-time tracking, and a Learn mode.
 
 ## Credits and sources
 
