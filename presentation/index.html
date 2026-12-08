@@ -115,14 +115,14 @@
         <div class="step"><b>Four small models vote</b><small>ONNX Runtime Web</small></div>
         <div class="step"><b>Ranked guesses</b><small>shown in the page</small></div>
       </div>
-      <p style="margin:0.7em 0 0.4em">All in your browser. The models see numbers about your fingers, never your face or room.</p>
+      <p style="margin:0.7em 0 0.5em"><strong>1,193</strong> PopSign clips built it: 993 to teach, 100 to tune, 100 to test on signers it never saw.</p>
       <div class="cols">
         <div class="stat"><div class="big" style="font-size:2em">83 / 100</div><p>test clips: right sign ranked first</p></div>
         <div class="stat"><div class="big" style="font-size:2em">95 / 100</div><p>right sign in the top three</p></div>
       </div>
       <p style="margin-top:0.6em">Weak spot: <strong>two-handed signs</strong>. It watches one hand, so <em>book</em> is often read as <em>boat</em>.</p>
-      <p class="muted" style="margin:0">Recorded test clips, from signers the model never saw. Live webcams will be rougher.</p>
-      <aside class="notes">Hand finding is Google MediaPipe. Each sign becomes 48 frames of 134 numbers describing hand shape and motion. Four small GRU networks run in the browser with ONNX Runtime Web and their probabilities are averaged. Trained on PopSign v1.0 videos, about 50 per sign, and ASL-LEX 2.0 supplies the written facts; both CC BY 4.0. Test: 5 clips per sign for 20 signs from different signers; replayed through the real browser pipeline. Weak spots: it watches only one hand, so book and boat get confused (book right 2 in 5).</aside>
+      <p class="muted" style="margin:0; padding-right:4em">About 2,600 clips downloaded and tried along the way. Recorded clips, so live webcams will be rougher.</p>
+      <aside class="notes">Hand finding is Google MediaPipe. Each sign becomes 48 frames of 134 numbers describing hand shape and motion. Four small GRU networks run in the browser with ONNX Runtime Web and their probabilities are averaged. Trained on PopSign v1.0 videos, about 50 per sign, and ASL-LEX 2.0 supplies the written facts; both CC BY 4.0. All in your browser; the models see numbers about fingers, never face or room. Clip counts: 1,193 clips for the shipped model (993 train, 100 validation, 100 test); about 2,600 PopSign clips downloaded in total across experiments, plus 268 clips of signs outside the vocabulary for the unknown-sign tests. Test: 5 clips per sign for 20 signs from different signers; replayed through the real browser pipeline. Weak spots: it watches only one hand, so book and boat get confused (book right 2 in 5).</aside>
     </section>
 
     <section>
