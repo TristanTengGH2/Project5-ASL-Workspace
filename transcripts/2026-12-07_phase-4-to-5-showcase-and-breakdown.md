@@ -2450,3 +2450,57 @@ I checked the slide in the browser. It has more room than before and nothing ove
 
 push & commit & save transcript
 
+## Agent
+
+I saved the transcript to [transcripts/2026-12-07_phase-4-to-5-showcase-and-breakdown.md](transcripts/2026-12-07_phase-4-to-5-showcase-and-breakdown.md), then committed and pushed it (commit eac9933). The working tree is clean and `main` matches `origin/main`, so nothing else was waiting to be committed.
+
+- **Contents:** 211 Developer and Agent messages covering the whole session, from Nov 16 through this last request. Tool calls and tool output are left out, so it's a text record, not a verbatim copy of everything on screen.
+- **Secrets:** a search for key and credential patterns found nothing, and your email address isn't in the file.
+- **The older file:** the Nov 30 transcript is still there, since I haven't deleted anything. It covers the first part of this same session, so the new file overlaps it.
+
+## Developer
+
+is the breakdown done?
+
+## Agent
+
+No, the breakdown isn't done. The draft is complete enough to read, but it's still in `breakdown-draft.md`. The official `breakdown.md` is still the blank template, and no PDF exists yet.
+
+**Three bracketed notes are left in the draft** (the last one is an optional hero image):
+1. **Informal try-out:** who tried it and what they said, and whether you changed anything because of it. Say "nothing came of it" if that's the case.
+2. **Against the goals:** a closing sentence with your own verdict on how the finished project measured up.
+3. **Lag detail (optional):** when the tracking felt slowest, or anything you tried.
+4. **Hero image (optional):** a screenshot of a real scan. You said not now, so the draft uses the "How to sign" screenshot.
+
+**Steps I do once you answer:**
+1. Remove the bracketed notes and move the draft into `breakdown.md`.
+2. Check the length against the 4–8 page target.
+3. Export `breakdown.pdf` and check every page.
+4. Commit and push.
+
+You've already written the Reflection and the design paragraph, so the text is in good shape. Items 1 and 2 are the only real blockers. Send me those and I can finish.
+
+## Developer
+
+prompt me questions for them
+
+## Agent
+
+Checking each page of the exported PDF.
+
+The breakdown is done. It's exported as [breakdown/breakdown.pdf](breakdown/breakdown.pdf), 6 pages, within the 4–8 page target. The text is in [breakdown/breakdown.md](breakdown/breakdown.md) and everything is pushed (commit a6ea74e). I rendered and checked all six pages in the final PDF.
+
+Your answers went in as follows:
+- **Peer review:** the breakdown says plainly that nobody else tried it and you were the only tester. It says it worked well but gave some wrong guesses, and that your own live tests drove real changes. Those were blanking the second hand, removing the face and body-position features, and adding the mirrored hand and filters. These come from the project record. If there's a change that came from your testing that I missed, tell me.
+- **Verdict:** "partly met." The core lookup works and is honest. It falls short on two-handed signs, on unknown signs (partial), and on tracking speed, and no stretch goals were built.
+- **Agent story:** I rewrote it in your voice: "When I asked what that meant…".
+- **80-clip result:** I added a line saying 50 to 80 clips per sign added at most 2 points, so you stopped there.
+
+- **Hero image:** it still uses the "How to sign" screenshot, not a live-scan one, as you said not now. If you grab a scan screenshot later, send it and I'll swap it in and re-export.
+- **Peer-review gap:** the template asks what peer review revealed. The honest answer is that there wasn't one. If anyone else can try it before Monday, a line about their reaction would make that section stronger.
+- **Other files:** I left the earlier draft in the folder (deleting needs your yes). `breakdown.html` is an uncommitted by-product of the export, so I left it out of git.
+
+## Developer
+
+save & commit
+
