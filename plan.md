@@ -533,3 +533,12 @@ Remove obsolete diagnostics and abandoned paths, verify credits and production a
 
 - **Augmentation (`--augment-noise`, `--augment-warp` in `training/train_temporal_model.py`, off by default):** same 20-sign data (about 50 clips per sign), same seed and settings, single model. Baseline reproduced: validation 86%, test 82%. Noise 0.10 + time warp 0.15: validation 88%, test 83%. Warp 0.15 only: 85% / 82%. Noise 0.05 + warp 0.10: 88% / 81%. One test clip is one point, so these differences are within noise; augmentation is **not** a meaningful gain and is not used for the shipped model.
 - **Next lever:** more real PopSign clips, which gave the earlier gain (20 to 50 per sign took validation 74% to 86%). A further 30 clips per sign (new clips only, train split only) is downloading to `datasets/popsign-v1-0/more-train-30b`; then extract, retrain four members, compare on the same validation and test splits, and ship only if the browser replay improves.
+
+## Dec 7 — 80 clips per sign (result: no meaningful gain, not shipped)
+
+- **Data:** 600 more PopSign training clips (30 per sign, new clips only, train split only) extracted with contract v3; merged with the earlier extraction: 1,591 train clips (about 80 per sign), validation and test unchanged (100 clips each, same signers).
+- **Single models (seeds 20261109, 1, 2):** validation 88%, 88%, 89%; test 81%, 81%, 80%. The 50-clip single model scored validation 86%, test 82%.
+- **Four-model ensembles, offline, same splits:** shipped (about 50 clips per sign): validation 89%, test 81% (top-3 95%). New (about 80 clips per sign): validation 91%, test 83% (top-3 96%). Mean confidence on right answers 0.90 vs 0.91 on test, on wrong answers 0.61 vs 0.57.
+- **Reading:** the differences are one to two clips out of 100, within noise. Going from 20 to 50 clips per sign gave about 8 points; 50 to 80 gives about 2 at most. Returns have flattened for this model and these 20 signs.
+- **Decision:** not shipped; the live ensemble stays. A browser replay was not run because an offline gain this small would not change what users see, and it would not justify the replay harness's known hangs. The remaining misses are look-alikes (`book`/`boat`) that need the second hand, not more one-hand data. The new tensors and models stay local and git-ignored (`training-artifacts/plus80-seed*`).
+- **Slides and README:** unchanged, because the shipped model and its measured numbers (83/100 first, 95/100 top three in the browser replay) did not change.
